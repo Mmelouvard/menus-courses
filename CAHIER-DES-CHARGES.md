@@ -27,7 +27,7 @@ Chaque semaine, choisir en quelques minutes ses repas parmi des suggestions adap
 ### 3.1 Suggestions et choix des repas
 
 1. On indique le nombre de repas de la semaine (et le nombre de couverts s'il change).
-2. L'appli propose 12 à 15 recettes et on coche celles qu'on veut. Un bouton « Autres suggestions » en propose d'autres, et une recherche permet d'ajouter une recette précise.
+2. L'appli propose 12 à 15 recettes et on coche celles qu'on veut. Un bouton « Autres suggestions » en propose d'autres, et une barre de recherche (nom ou ingrédient, avec filtres) permet d'ajouter une recette précise.
 3. Pendant la sélection, des compteurs montrent où on en est : viande x/3, poisson, budget, repas longs.
 4. Une fois la sélection validée, l'appli répartit les repas sur les jours, les recettes longues allant au week-end. On peut changer la répartition par glisser-déposer.
 
@@ -140,6 +140,13 @@ Tout est détaillé pas à pas dans [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE
 - Ajout : plats du menu du jour (« J'ai mangé ça », en parts), recherche dans les recettes et dans les aliments courants (table Ciqual), aliments récents, scan d'un code-barres (Open Food Facts, numéro tapé à la main possible). Chaque entrée se modifie (quantité, repas) ou se supprime.
 - Calories par part affichées sur la fiche des recettes : chacun des 176 ingrédients est relié à un aliment de la table Ciqual 2025 (3 304 aliments), avec le poids moyen d'une pièce. Les 106 recettes de départ donnent entre 420 et 1 490 kcal par part environ (une recette pour 2 avec un poulet entier ou un reblochon entier compte le tout).
 - Approximations : ricotta comptée comme de la brousse et galettes de riz comme des vermicelles de riz (absentes de Ciqual), pâte de curry, sel, poivre, laurier et badiane négligés, huile de friture comptée à 15 % (la part absorbée), magret compté cuit (sa graisse fond).
+
+**Étape 3, troisième partie (15/12/2026)** : nouvelles recettes et recherche dans le menu.
+- 11 recettes du quotidien : galettes de sarrasin jambon-beurre, tarte aux lardons et oignons fondus, saucisses-purée maison, salade d'endives pomme-noix-graines-comté, 4 tartes (courgettes-chèvre-menthe, saumon-épinards, champignons-ricotta, butternut-feta-noix) et 3 pinsas (jambon cru-mozzarella, ricotta-courgette-citron, mortadelle-burrata-pistaches). 5 contiennent de la viande.
+- 15 recettes originales et faciles, 45 min au plus : pâtes à la feta rôtie, orzo crémeux au citron, gnocchis gratinés façon pizza, poulet aux corn flakes, poulet miel-soja-sésame, butter chicken express, quesadillas, riz crémeux saumon-poireaux, cacio e pepe, œufs cocotte, röstis, bowl thon-mayo épicée, ramen express, patates douces farcies, mac and cheese au brocoli. 3 contiennent de la viande.
+- 9 ingrédients ajoutés : galette de sarrasin, mélange de graines, base de pinsa, mortadelle, burrata, pistaches, orzo, corn flakes, mayonnaise. Approximations Ciqual : base de pinsa comptée comme du pain blanc précuit, mélange de graines comme des graines de courge.
+- Choix des repas : une barre de recherche au-dessus des suggestions trouve une recette par nom ou par ingrédient (plusieurs mots possibles), avec les mêmes filtres que l'onglet Recettes ; « ＋ » l'ajoute à la semaine. Elle remplace l'ancienne fenêtre « Chercher ».
+- Base de départ : 132 recettes, dont 77 sans viande ; entre 420 et 1 420 kcal par part environ.
 
 Reste pour l'étape 3 : import depuis les sites, mode cuisine.
 

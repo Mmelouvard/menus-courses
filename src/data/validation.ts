@@ -10,7 +10,7 @@ const FECULENTS: Feculent[] = ['pates', 'riz', 'pommes-de-terre', 'semoule', 'pa
 const UNITES_BASE = ['g', 'ml', 'piece']
 
 /** Ingrédients qui sont de la viande, même hors du rayon boucherie. */
-const CHARCUTERIE = ['lardons', 'jambon-blanc', 'jambon-cru', 'chorizo', 'chair-a-saucisse']
+const CHARCUTERIE = ['lardons', 'jambon-blanc', 'jambon-cru', 'chorizo', 'chair-a-saucisse', 'mortadelle', 'bacon']
 
 export function contientViande(ing: Ingredient): boolean {
   return ing.rayon === 'boucherie' || CHARCUTERIE.includes(ing.id)

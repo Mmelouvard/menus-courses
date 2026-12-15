@@ -1,23 +1,8 @@
 import { useState } from 'react'
-import type { Recette } from '../data/types'
-import { estPoisson, estViande, tempsTotal } from '../data/types'
+import { chercherRecettes, FILTRES, type Filtre } from '../logique/recherche'
 import { estDeSaison } from '../logique/suggestions'
-import { Etoiles, Meta, Tuile, contient } from './composants'
+import { Etoiles, Meta, Tuile } from './composants'
 import { useApp, useDonnees } from './contexte'
-
-type Filtre = 'toutes' | 'favoris' | 'perso' | 'vegetarien' | 'poisson' | 'viande' | 'rapide' | 'saison' | 'blender'
-
-const FILTRES: [Filtre, string][] = [
-  ['toutes', 'Toutes'],
-  ['favoris', '❤️ Favoris'],
-  ['perso', '📝 Mes recettes'],
-  ['saison', '🍃 De saison'],
-  ['rapide', '⚡ Rapide'],
-  ['blender', '🥣 Au blender'],
-  ['vegetarien', '🥗 Végé'],
-  ['poisson', '🐟 Poisson'],
-  ['viande', '🥩 Viande'],
-]
 
 export function EcranRecettes() {
   const { debut, ouvrirFiche, editerRecette } = useApp()
@@ -25,32 +10,11 @@ export function EcranRecettes() {
   const [texte, setTexte] = useState('')
   const [filtre, setFiltre] = useState<Filtre>('toutes')
   const idsPerso = new Set(etat.recettesPerso.map((r) => r.id))
-
-  const garder = (r: Recette): boolean => {
-    switch (filtre) {
-      case 'favoris':
-        return !!etat.avis[r.id]?.favori
-      case 'perso':
-        return idsPerso.has(r.id)
-      case 'vegetarien':
-        return !estViande(r) && !estPoisson(r)
-      case 'poisson':
-        return estPoisson(r)
-      case 'viande':
-        return estViande(r)
-      case 'blender':
-        return !!r.tags?.includes('blender')
-      case 'rapide':
-        return tempsTotal(r) <= 30
-      case 'saison':
-        return estDeSaison(r, ingredients, contexte.mois)
-      default:
-        return true
-    }
-  }
-  const trouvees = recettes
-    .filter((r) => garder(r) && (contient(r.titre, texte) || r.ingredients.some((i) => contient(ingredients.get(i.id)?.nom ?? '', texte))))
-    .sort((a, b) => a.titre.localeCompare(b.titre, 'fr'))
+  const trouvees = chercherRecettes(recettes, texte, filtre, {
+    etat,
+    ingredients,
+    deSaison: (r) => estDeSaison(r, ingredients, contexte.mois),
+  })
 
   return (
     <>

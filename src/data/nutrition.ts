@@ -1,3 +1,4 @@
+import { LOTS } from './recettes'
 import type { Nutriments } from './types'
 import valeurs from './nutrition-valeurs.json'
 
@@ -19,7 +20,7 @@ export interface Correspondance {
 
 // Les quantités des recettes sont celles des ingrédients crus ou secs : on prend donc les valeurs « cru », « sec ».
 // Poids d'une pièce : partie mangée (sans peau, os ni noyau), d'après les poids moyens courants.
-export const CORRESPONDANCES: Record<string, Correspondance> = {
+const CORRESPONDANCES_REFERENTIEL: Record<string, Correspondance> = {
   // Fruits et légumes
   ail: { ciqual: '11000', g: 5 }, // gousse
   oignon: { ciqual: '20034', g: 100 },
@@ -216,6 +217,13 @@ export const CORRESPONDANCES: Record<string, Correspondance> = {
 }
 
 /** Code Ciqual → [kcal, protéines, glucides, lipides] pour 100 g. */
+/** Correspondances du référentiel et de chaque lot de recettes (export `correspondances` d'un lot, pour ses nouveaux ingrédients). */
+export const CORRESPONDANCES: Record<string, Correspondance> = Object.assign(
+  {},
+  CORRESPONDANCES_REFERENTIEL,
+  ...Object.values(LOTS).map((lot) => (lot as { correspondances?: Record<string, Correspondance> }).correspondances ?? {}),
+)
+
 const BRUTES = valeurs as unknown as Record<string, [number, number, number, number]>
 
 export function valeursCiqual(code: string): Nutriments | undefined {

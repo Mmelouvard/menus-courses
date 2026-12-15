@@ -25,7 +25,7 @@ npm run build
 | Dossier | Contenu |
 |---|---|
 | `src/data/` | Modèle de données, rayons, référentiel d'ingrédients (`ingredients.ts`), recettes de départ (`recettes/lot*.ts`), valeurs nutritionnelles (`nutrition.ts`, `aliments.ts` et leurs fichiers JSON) |
-| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`), recettes et ingrédients créés dans l'appli (`recettesPerso.ts`), calories et journal (`nutrition.ts`, `journal.ts`, `openfoodfacts.ts`) |
+| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`), recettes et ingrédients créés dans l'appli (`recettesPerso.ts`), calories et journal (`nutrition.ts`, `journal.ts`, `openfoodfacts.ts`), recherche de recettes par nom ou ingrédient et filtres (`recherche.ts`) |
 | `src/synchro/` | Branchement sur Supabase : connexion au compte commun, temps réel |
 | `src/ui/` | Écrans : Menu, Courses, Recettes, Calories, Réglages, fiche recette, saisie d'une recette (`EditeurRecette.tsx`), ajout d'un aliment et scan (`AjoutAliment.tsx`, `Scanner.tsx`) |
 | `scripts/extraire-ciqual.py` | Extrait de la table Ciqual les fichiers JSON des aliments |
@@ -43,7 +43,7 @@ npm run build
 
   Il écrit `src/data/aliments.json` (tous les aliments, chargé à la première recherche) et `src/data/nutrition-valeurs.json` (les aliments cités dans `src/data/nutrition.ts`). L'option `--chercher "mots"` affiche les codes des aliments, pour compléter `nutrition.ts`.
 - Table utilisée : Ciqual 2025 (édition du 03/11/2025, entrepôt Recherche Data Gouv, doi:10.57745/RDMHWY).
-- Calories des recettes : chaque ingrédient est relié à un aliment Ciqual dans `src/data/nutrition.ts` (avec le poids d'une pièce). Un ingrédient sans correspondance, par exemple un ingrédient créé dans l'appli, est signalé sur la fiche (« sans … »). L'huile marquée « pour la friture » compte pour 15 %. `npm test` vérifie que chaque ingrédient du référentiel a sa correspondance et que chaque recette reste entre 300 et 1 500 kcal par part.
+- Calories des recettes : chaque ingrédient est relié à un aliment Ciqual dans `src/data/nutrition.ts` (avec le poids d'une pièce). Un lot de recettes qui ajoute des ingrédients exporte aussi leurs `correspondances` ; le script relève les codes dans tout `src/data/`. Un ingrédient sans correspondance, par exemple un ingrédient créé dans l'appli, est signalé sur la fiche (« sans … »). L'huile marquée « pour la friture » compte pour 15 %. `npm test` vérifie que chaque ingrédient du référentiel a sa correspondance et que chaque recette reste entre 300 et 1 500 kcal par part.
 - Produits emballés : Open Food Facts, interrogé avec le seul numéro du code-barres. Le lecteur de code-barres est celui du téléphone (Android), sinon la bibliothèque `barcode-detector`, dont le fichier `.wasm` est servi par l'appli.
 - Objectif du jour : formule de Mifflin-St Jeor × activité, −15 % pour perdre, +10 % pour prendre, jamais sous 1 200 kcal (femme) ou 1 500 kcal (homme). Macros : 20 % protéines, 45 % glucides, 35 % lipides.
 - Le journal garde 60 jours, synchronisé avec le reste.

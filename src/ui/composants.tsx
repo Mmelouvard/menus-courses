@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Ingredient, Recette } from '../data/types'
 import { estPoisson, estViande, tempsTotal } from '../data/types'
 import type { Note } from '../logique/etat'
+import { contient, normaliser } from '../logique/recherche'
 
 export function Stepper(props: { valeur: number; min: number; max: number; onChange: (v: number) => void; libelle?: string }) {
   const { valeur, min, max, onChange, libelle } = props
@@ -92,15 +93,7 @@ export function Feuille(props: { onFermer: () => void; children: ReactNode; titr
   )
 }
 
-const normaliser = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-
-export function contient(texte: string, recherche: string): boolean {
-  return normaliser(texte).includes(normaliser(recherche.trim()))
-}
+export { contient }
 
 /** 0 : le nom commence par la recherche, 1 : un de ses mots, 2 : ailleurs. */
 function pertinence(nom: string, recherche: string): number {

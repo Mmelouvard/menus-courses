@@ -109,7 +109,7 @@ const PROTEINES_DEVINEES: [RegExp, Proteine][] = [
   [/poulet|dinde|canard|volaille|pintade|caille/, 'volaille'],
   [/veau/, 'veau'],
   [/agneau|mouton/, 'agneau'],
-  [/porc|saucisse|lardon|jambon|chorizo|bacon|travers/, 'porc'],
+  [/porc|saucisse|lardon|jambon|chorizo|bacon|mortadelle|travers/, 'porc'],
   [/boeuf|steak|bavette|entrecote|rumsteck/, 'boeuf'],
 ]
 

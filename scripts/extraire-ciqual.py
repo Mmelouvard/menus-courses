@@ -7,7 +7,7 @@ Usage (depuis le dossier du projet) :
 Produit :
 - src/data/aliments.json : tous les aliments (code, nom, kcal, protéines, glucides, lipides pour 100 g),
   pour la recherche du journal des calories ;
-- src/data/nutrition-valeurs.json : les seuls aliments cités dans src/data/nutrition.ts,
+- src/data/nutrition-valeurs.json : les seuls aliments cités dans src/data (nutrition.ts et lots de recettes),
   pour calculer les calories des recettes.
 
 Les valeurs « < 0,5 » comptent pour la moitié du seuil, « traces » pour 0 ; un aliment sans calories est ignoré.
@@ -126,12 +126,13 @@ def main() -> None:
         return
 
     par_code = {a[0]: a[2:] for a in aliments}
-    cites = sorted(set(re.findall(r"ciqual:\s*'(\d+)'", (DONNEES / "nutrition.ts").read_text(encoding="utf-8"))), key=int)
+    sources = "".join(f.read_text(encoding="utf-8") for f in sorted(DONNEES.rglob("*.ts")))
+    cites = sorted(set(re.findall(r"ciqual:\s*'(\d+)'", sources)), key=int)
     absents = [c for c in cites if c not in par_code]
     ecrire(DONNEES / "aliments.json", aliments)
     ecrire(DONNEES / "nutrition-valeurs.json", {c: par_code[c] for c in cites if c in par_code})
     if absents:
-        print(f"ATTENTION : codes cités dans nutrition.ts mais absents de la table : {', '.join(absents)}")
+        print(f"ATTENTION : codes cités dans src/data mais absents de la table : {', '.join(absents)}")
         sys.exit(1)
 
 

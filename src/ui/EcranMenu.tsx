@@ -24,7 +24,8 @@ import {
   raisonBlocage,
   raisonExclusion,
 } from '../logique/suggestions'
-import { Feuille, Meta, Stepper, Tuile, contient } from './composants'
+import { chercherRecettes, FILTRES, type Filtre } from '../logique/recherche'
+import { Meta, Stepper, Tuile } from './composants'
 import { useApp, useDonnees } from './contexte'
 import { NavSemaine } from './NavSemaine'
 
@@ -72,20 +73,55 @@ function Demarrage() {
 
 // ——— 2. Choisir les recettes ———
 
-function Choix({ semaine }: { semaine: Semaine }) {
+function CarteChoix({ r, semaine, selection }: { r: Recette; semaine: Semaine; selection: Recette[] }) {
   const { debut, ouvrirFiche } = useApp()
-  const { etat, parId, contexte, recettes } = useDonnees(debut)
+  const { etat, contexte } = useDonnees(debut)
+  const choisie = semaine.selection.includes(r.id)
+  const blocage = raisonBlocage(r, selection, etat.reglages, semaine.nbRepas)
+  return (
+    <div className={`carte-recette ${choisie ? 'choisie' : ''} ${blocage && !choisie ? 'bloquee' : ''}`}>
+      <button className="corps" onClick={() => ouvrirFiche(r.id, semaine.couverts)}>
+        <Tuile recette={r} />
+        <span className="infos">
+          <h3>{r.titre}</h3>
+          <Meta recette={r} deSaison={estDeSaison(r, contexte.ingredients, contexte.mois)} longue={estLongue(r, etat.reglages)} />
+          {blocage && !choisie && blocage !== 'Semaine complète' && <span className="raison">{blocage}</span>}
+        </span>
+      </button>
+      {etat.avis[r.id]?.favori && <span className="coeur">❤️</span>}
+      <button
+        className="choix"
+        aria-label={choisie ? `Retirer ${r.titre}` : `Choisir ${r.titre}`}
+        aria-pressed={choisie}
+        disabled={!choisie && !!blocage}
+        onClick={() => modifier((e) => basculerSelection(e, debut, r.id))}
+      >
+        {choisie ? '✓' : '+'}
+      </button>
+    </div>
+  )
+}
+
+function Choix({ semaine }: { semaine: Semaine }) {
+  const { debut } = useApp()
+  const { etat, parId, contexte, recettes, ingredients } = useDonnees(debut)
   const { reglages } = etat
-  const [recherche, setRecherche] = useState(false)
+  const [texte, setTexte] = useState('')
+  const [filtre, setFiltre] = useState<Filtre>('toutes')
+  const enRecherche = texte.trim() !== '' || filtre !== 'toutes'
 
   const suggestions = useMemo(
     () => genererSuggestions(contexte, { nb: reglages.nbSuggestions, graine: semaine.graine, exclure: new Set(semaine.ecartees) }),
     [contexte, reglages.nbSuggestions, semaine.graine, semaine.ecartees],
   )
+  const trouvees = enRecherche
+    ? chercherRecettes(recettes, texte, filtre, { etat, ingredients, deSaison: (r) => estDeSaison(r, ingredients, contexte.mois) })
+    : []
   const selection = semaine.selection.map((id) => parId.get(id)).filter((r): r is Recette => !!r)
   const bilan = bilanSelection(selection, reglages, semaine.nbRepas)
   const complet = selection.length === semaine.nbRepas
-  const horsGrille = selection.filter((r) => !suggestions.includes(r))
+  const affichees = enRecherche ? trouvees : suggestions
+  const horsGrille = selection.filter((r) => !affichees.includes(r))
 
   const basculer = (r: Recette) => modifier((e) => basculerSelection(e, debut, r.id))
   const plusDeSuggestions = () => {
@@ -137,47 +173,63 @@ function Choix({ semaine }: { semaine: Semaine }) {
         )}
       </div>
 
-      <div className="grille">
-        {suggestions.map((r) => {
-          const choisie = semaine.selection.includes(r.id)
-          const blocage = raisonBlocage(r, selection, reglages, semaine.nbRepas)
-          return (
-            <div key={r.id} className={`carte-recette ${choisie ? 'choisie' : ''} ${blocage && !choisie ? 'bloquee' : ''}`}>
-              <button className="corps" onClick={() => ouvrirFiche(r.id, semaine.couverts)}>
-                <Tuile recette={r} />
-                <span className="infos">
-                  <h3>{r.titre}</h3>
-                  <Meta
-                    recette={r}
-                    deSaison={estDeSaison(r, contexte.ingredients, contexte.mois)}
-                    longue={estLongue(r, reglages)}
-                  />
-                  {blocage && !choisie && blocage !== 'Semaine complète' && <span className="raison">{blocage}</span>}
-                </span>
-              </button>
-              {etat.avis[r.id]?.favori && <span className="coeur">❤️</span>}
-              <button
-                className="choix"
-                aria-label={choisie ? `Retirer ${r.titre}` : `Choisir ${r.titre}`}
-                aria-pressed={choisie}
-                disabled={!choisie && !!blocage}
-                onClick={() => basculer(r)}
-              >
-                {choisie ? '✓' : '+'}
-              </button>
-            </div>
-          )
-        })}
+      <div className="recherche-menu">
+        <div className="champ-recherche">
+          <input
+            className="champ"
+            enterKeyHint="search"
+            placeholder="🔍 Chercher un plat ou un ingrédient…"
+            aria-label="Chercher une recette par nom ou ingrédient"
+            value={texte}
+            onChange={(e) => setTexte(e.target.value)}
+          />
+          {texte && (
+            <button className="effacer" aria-label="Effacer la recherche" onClick={() => setTexte('')}>
+              ✕
+            </button>
+          )}
+        </div>
+        <div className="puces" role="group" aria-label="Filtres">
+          {FILTRES.map(([f, libelle]) => (
+            <button key={f} className={`puce ${filtre === f ? 'active' : ''}`} aria-pressed={filtre === f} onClick={() => setFiltre(f)}>
+              {libelle}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="rangee-boutons">
-        <button className="btn secondaire" onClick={plusDeSuggestions}>
-          🔄 Autres suggestions
-        </button>
-        <button className="btn secondaire" onClick={() => setRecherche(true)}>
-          🔍 Chercher
-        </button>
+      {enRecherche ? (
+        <p className="texte-doux" style={{ margin: '4px 2px 10px' }}>
+          {trouvees.length === 0
+            ? 'Aucune recette ne correspond.'
+            : `${trouvees.length} recette${trouvees.length > 1 ? 's' : ''} · touchez + pour l’ajouter à la semaine`}{' '}
+          <button
+            className="btn discret"
+            onClick={() => {
+              setTexte('')
+              setFiltre('toutes')
+            }}
+          >
+            Revenir aux suggestions
+          </button>
+        </p>
+      ) : (
+        <h2 className="titre-suggestions">Suggestions de la semaine</h2>
+      )}
+
+      <div className="grille">
+        {affichees.map((r) => (
+          <CarteChoix key={r.id} r={r} semaine={semaine} selection={selection} />
+        ))}
       </div>
+
+      {!enRecherche && (
+        <div className="rangee-boutons">
+          <button className="btn secondaire" onClick={plusDeSuggestions}>
+            🔄 Autres suggestions
+          </button>
+        </div>
+      )}
       <button
         className="btn discret large"
         onClick={() => confirm('Effacer le menu de cette semaine ?') && modifier((e) => supprimerSemaine(e, debut))}
@@ -193,54 +245,7 @@ function Choix({ semaine }: { semaine: Semaine }) {
         </button>
       </div>
 
-      {recherche && <RechercheRecette semaine={semaine} onFermer={() => setRecherche(false)} />}
     </>
-  )
-}
-
-function RechercheRecette({ semaine, onFermer }: { semaine: Semaine; onFermer: () => void }) {
-  const { debut, ouvrirFiche } = useApp()
-  const { etat, parId, recettes } = useDonnees(debut)
-  const [texte, setTexte] = useState('')
-  const selection = semaine.selection.map((id) => parId.get(id)).filter((r): r is Recette => !!r)
-  const trouvees = recettes.filter((r) => contient(r.titre, texte)).sort((a, b) => a.titre.localeCompare(b.titre, 'fr'))
-  return (
-    <Feuille titre="Chercher une recette" onFermer={onFermer}>
-      <div className="contenu">
-        <div className="semaine-nav" style={{ marginBottom: 12 }}>
-          <h1 style={{ margin: 0 }}>Chercher une recette</h1>
-          <button className="btn-rond" aria-label="Fermer" onClick={onFermer}>
-            ✕
-          </button>
-        </div>
-        <input className="champ" autoFocus placeholder="Poulet, curry, gratin…" value={texte} onChange={(e) => setTexte(e.target.value)} />
-        <div className="liste-recettes" style={{ marginTop: 12 }}>
-          {trouvees.map((r) => {
-            const choisie = semaine.selection.includes(r.id)
-            const blocage = raisonBlocage(r, selection, etat.reglages, semaine.nbRepas)
-            return (
-              <div key={r.id} className="ligne-recette">
-                <Tuile recette={r} />
-                <button className="texte" style={{ border: 0, background: 'none', textAlign: 'left', padding: 0 }} onClick={() => ouvrirFiche(r.id, semaine.couverts)}>
-                  <strong>{r.titre}</strong>
-                  <Meta recette={r} />
-                  {blocage && !choisie && <span className="raison">{blocage}</span>}
-                </button>
-                <button
-                  className="btn-rond"
-                  aria-label={choisie ? `Retirer ${r.titre}` : `Choisir ${r.titre}`}
-                  disabled={!choisie && !!blocage}
-                  onClick={() => modifier((e) => basculerSelection(e, debut, r.id))}
-                  style={choisie ? { background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' } : undefined}
-                >
-                  {choisie ? '✓' : '+'}
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </Feuille>
   )
 }
 
