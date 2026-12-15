@@ -1,0 +1,114 @@
+import { ORDRE_RAYONS_DEFAUT } from '../data/rayons'
+import type { Rayon, Recette } from '../data/types'
+
+export interface Reglages {
+  /** Nombre de personnes par défaut. */
+  couverts: number
+  /** Temps total maximum (préparation + cuisson) d'un repas de semaine, en minutes. */
+  tempsMaxSemaine: number
+  maxViande: number
+  /** Repas qui dépassent tempsMaxSemaine (réservés au week-end). */
+  maxRepasLongs: number
+  /** Une recette ne revient pas avant ce nombre de semaines. */
+  semainesSansRepetition: number
+  /** Recettes €€€ conseillées au maximum par semaine. */
+  maxPrixEleve: number
+  nbSuggestions: number
+  alimentsExclus: string[]
+  /** Ingrédients ajoutés au placard en plus de ceux du référentiel. */
+  placardAjouts: string[]
+  /** Ingrédients du référentiel retirés du placard. */
+  placardRetraits: string[]
+  ordreRayons: Rayon[]
+}
+
+export const REGLAGES_DEFAUT: Reglages = {
+  couverts: 2,
+  tempsMaxSemaine: 45,
+  maxViande: 3,
+  maxRepasLongs: 2,
+  semainesSansRepetition: 4,
+  maxPrixEleve: 2,
+  nbSuggestions: 15,
+  alimentsExclus: [],
+  placardAjouts: [],
+  placardRetraits: [],
+  ordreRayons: ORDRE_RAYONS_DEFAUT,
+}
+
+export type Note = 1 | 2 | 3 | 4 | 5
+
+export interface Avis {
+  note?: Note
+  favori?: boolean
+}
+
+export type Moment = 'midi' | 'soir'
+
+export interface Creneau {
+  /** 0 = lundi … 6 = dimanche. */
+  jour: number
+  moment: Moment
+}
+
+export interface RepasPlanifie extends Creneau {
+  recetteId: string
+  couverts: number
+}
+
+export interface Semaine {
+  /** Lundi de la semaine, 'AAAA-MM-JJ'. */
+  debut: string
+  nbRepas: number
+  couverts: number
+  /** Recettes cochées pendant le choix. */
+  selection: string[]
+  /** Graine du tirage des suggestions (change avec « Autres suggestions »). */
+  graine: number
+  /** Suggestions déjà vues et écartées, pour en proposer d'autres. */
+  ecartees: string[]
+  /** Repas répartis sur les jours, une fois la semaine validée. */
+  repas: RepasPlanifie[] | null
+}
+
+export interface ArticleManuel {
+  id: string
+  libelle: string
+  rayon: Rayon
+  coche: boolean
+}
+
+export interface EtatListe {
+  /** Ingrédients cochés dans la liste générée. */
+  coches: string[]
+  /** Produits du placard qu'on a décidé d'acheter quand même. */
+  placardAAcheter: string[]
+  manuels: ArticleManuel[]
+}
+
+export const LISTE_VIDE: EtatListe = { coches: [], placardAAcheter: [], manuels: [] }
+
+export interface ProduitHabituel {
+  libelle: string
+  rayon: Rayon
+}
+
+export interface Etat {
+  version: 1
+  reglages: Reglages
+  avis: Record<string, Avis>
+  semaines: Record<string, Semaine>
+  listes: Record<string, EtatListe>
+  produitsHabituels: ProduitHabituel[]
+  recettesPerso: Recette[]
+}
+
+export const ETAT_INITIAL: Etat = {
+  version: 1,
+  reglages: REGLAGES_DEFAUT,
+  avis: {},
+  semaines: {},
+  listes: {},
+  produitsHabituels: [],
+  recettesPerso: [],
+}

@@ -1,0 +1,130 @@
+import { useState } from 'react'
+import { INGREDIENT_PAR_ID } from '../data/catalogue'
+import { basculerFavori, basculerSelection, noter } from '../logique/actions'
+import { libelleSemaine } from '../logique/dates'
+import { modifier } from '../logique/magasin'
+import { formaterQuantiteRecette, nomAuPluriel } from '../logique/quantites'
+import { estDeSaison, estLongue, raisonBlocage, raisonExclusion } from '../logique/suggestions'
+import { Etoiles, Feuille, Meta, Stepper, Tuile } from './composants'
+import { useApp, useDonnees } from './contexte'
+
+const NOM_PROTEINE: Record<string, string> = {
+  boeuf: 'Bœuf', veau: 'Veau', agneau: 'Agneau', porc: 'Porc', volaille: 'Volaille', poisson: 'Poisson',
+  'fruits-de-mer': 'Fruits de mer', oeufs: 'Œufs', legumineuses: 'Légumineuses', fromage: 'Fromage', vegetal: 'Végétal',
+}
+
+export function FicheRecette(props: { recetteId: string; couverts?: number; onFermer: () => void }) {
+  const { debut } = useApp()
+  const { etat, parId, contexte } = useDonnees(debut)
+  const recette = parId.get(props.recetteId)
+  const [couverts, setCouverts] = useState(props.couverts ?? etat.reglages.couverts)
+  if (!recette) return null
+
+  const avis = etat.avis[recette.id] ?? {}
+  const facteur = couverts / recette.portions
+  const semaine = etat.semaines[debut]
+  const enChoix = semaine && !semaine.repas
+  const choisie = semaine?.selection.includes(recette.id) ?? false
+  const selection = (semaine?.selection ?? []).map((id) => parId.get(id)!).filter(Boolean)
+  const blocage = enChoix ? raisonBlocage(recette, selection, etat.reglages, semaine.nbRepas) : null
+  const exclusion = raisonExclusion(recette, contexte)
+  const passages = Object.values(etat.semaines)
+    .filter((s) => s.repas?.some((r) => r.recetteId === recette.id))
+    .map((s) => s.debut)
+    .sort()
+
+  return (
+    <Feuille titre={recette.titre} onFermer={props.onFermer}>
+      <div className="haut">
+        <button className="btn-rond" aria-label="Fermer" onClick={props.onFermer}>
+          ✕
+        </button>
+        <button
+          className="btn-rond"
+          aria-label={avis.favori ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          aria-pressed={!!avis.favori}
+          onClick={() => modifier((e) => basculerFavori(e, recette.id))}
+        >
+          {avis.favori ? '❤️' : '🤍'}
+        </button>
+      </div>
+      <Tuile recette={recette} />
+      <div className="contenu">
+        <h1>{recette.titre}</h1>
+        <Meta recette={recette} deSaison={estDeSaison(recette, INGREDIENT_PAR_ID, contexte.mois)} />
+        <div className="badges">
+          <span className="badge">Préparation {recette.tempsPreparation} min</span>
+          {recette.tempsCuisson > 0 && <span className="badge">Cuisson {recette.tempsCuisson} min</span>}
+          <span className="badge">{NOM_PROTEINE[recette.proteine]}</span>
+          {estLongue(recette, etat.reglages) && <span className="badge">Plutôt le week-end</span>}
+        </div>
+
+        <div className="ligne-reglage">
+          <span className="libelle">Ma note</span>
+          <Etoiles note={avis.note} onNoter={(n) => modifier((e) => noter(e, recette.id, n))} />
+        </div>
+        {avis.note !== undefined && avis.note <= 2 && (
+          <p className="texte-doux">Notée {avis.note}/5 : elle ne sera plus proposée dans les suggestions.</p>
+        )}
+        {passages.length > 0 && (
+          <p className="texte-doux">Au menu : {passages.map((d) => libelleSemaine(d).toLowerCase()).join(', ')}</p>
+        )}
+
+        {enChoix && (
+          <div className="rangee-boutons">
+            <button
+              className={`btn large ${choisie ? 'secondaire' : ''}`}
+              disabled={!choisie && !!blocage}
+              onClick={() => modifier((e) => basculerSelection(e, debut, recette.id))}
+            >
+              {choisie ? '✓ Dans ma semaine (retirer)' : blocage ? blocage : '+ Ajouter à ma semaine'}
+            </button>
+          </div>
+        )}
+        {enChoix && !choisie && exclusion && <p className="texte-doux">Normalement écartée des suggestions : {exclusion.toLowerCase()}.</p>}
+
+        <div className="bloc">
+          <div className="ligne-reglage" style={{ paddingTop: 0 }}>
+            <h2 style={{ margin: 0 }}>Ingrédients</h2>
+            <Stepper valeur={couverts} min={1} max={12} onChange={setCouverts} libelle="couverts" />
+          </div>
+          <p className="texte-doux" style={{ margin: '6px 0' }}>
+            Pour {couverts} personne{couverts > 1 ? 's' : ''}
+          </p>
+          <ul className="ingredients">
+            {recette.ingredients.map((ir) => {
+              const ing = INGREDIENT_PAR_ID.get(ir.id)
+              if (!ing) return null
+              const pluriel = ing.unite === 'piece' && !ing.libellePiece && ir.quantite * facteur > 1
+              return (
+                <li key={ir.id}>
+                  <span className="q">{formaterQuantiteRecette(ir, ing, facteur)}</span>
+                  <span>
+                    {pluriel ? nomAuPluriel(ing) : ing.nom}
+                    {ir.precision && <span className="p"> · {ir.precision}</span>}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+
+        <div className="bloc">
+          <h2>Préparation</h2>
+          <ol className="etapes">
+            {recette.etapes.map((etape, i) => (
+              <li key={i}>
+                <span>{etape}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {recette.source && (
+          <p className="texte-doux">
+            Source : {recette.source.url ? <a href={recette.source.url}>{recette.source.nom}</a> : recette.source.nom}
+          </p>
+        )}
+      </div>
+    </Feuille>
+  )
+}
