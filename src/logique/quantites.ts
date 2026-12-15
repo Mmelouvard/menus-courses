@@ -77,6 +77,7 @@ const LIBELLE_CUILLERE = { cas: 'c. à soupe', cac: 'c. à café', pincee: 'pinc
 
 /** Quantité affichée dans une recette, ajustée au nombre de couverts (facteur), dans l'unité de la recette. */
 export function formaterQuantiteRecette(ir: IngredientRecette, ing: Ingredient, facteur = 1): string {
+  if (!(ir.quantite > 0)) return '' // quantité pas encore précisée (recette perso)
   const q = ir.quantite * facteur
   if (ir.unite === 'cas' || ir.unite === 'cac' || ir.unite === 'pincee') {
     const libelle = LIBELLE_CUILLERE[ir.unite]

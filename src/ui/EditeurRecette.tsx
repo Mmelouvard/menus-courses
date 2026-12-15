@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
+import { CORRESPONDANCES } from '../data/nutrition'
 import { ORDRE_RAYONS_DEFAUT, RAYONS } from '../data/rayons'
 import type { Feculent, Ingredient, Prix, Proteine, Rayon, Recette, UniteBase, UniteRecette } from '../data/types'
 import { devinerRayon } from '../logique/courses'
+import { lireRecetteDictee } from '../logique/dictee'
 import { modifier } from '../logique/magasin'
 import {
   devinerFeculent,
@@ -12,6 +14,7 @@ import {
 } from '../logique/recettesPerso'
 import { ChoixIngredient, Feuille, PRIX, Stepper } from './composants'
 import { useApp, useDonnees } from './contexte'
+import { BlocDictee } from './Dictee'
 
 const TYPES: [Proteine, string][] = [
   ['vegetal', '🥗 Végétarien'],
@@ -191,6 +194,55 @@ export function EditeurRecette(props: { initiale: Recette | null; onFermer: () =
     setB((x) => ({ ...x, ingredients: [...x.ingredients, { id: ing.id, quantite: '', unite: ing.unite, precision: '' }] }))
   }
 
+  // Ingrédients les plus utilisés : départagent les noms courts dictés (« poulet » → blanc de poulet).
+  const frequence = useMemo(() => {
+    const f = new Map<string, number>()
+    for (const r of recettes) for (const ir of r.ingredients) f.set(ir.id, (f.get(ir.id) ?? 0) + 1)
+    return f
+  }, [recettes])
+
+  /** Remplit les champs avec ce qui a été compris de la dictée ; renvoie un résumé pour la personne. */
+  const remplirDepuisDictee = (texte: string): string => {
+    const lu = lireRecetteDictee(texte, { catalogue, frequence, poidsPiece: (id) => CORRESPONDANCES[id]?.g })
+    const crees = lu.lignes.filter((l) => l.nouveau).map((l) => l.ingredient)
+    if (crees.length) setNouveaux((n) => [...n, ...crees.filter((c) => !n.some((x) => x.id === c.id))])
+    const lignes: LigneSaisie[] = lu.lignes.map((l) => ({
+      id: l.ingredient.id,
+      quantite: l.quantite > 0 ? String(l.quantite).replace('.', ',') : '',
+      unite: l.unite,
+      precision: l.precision ?? '',
+    }))
+    const ings = lu.lignes.map((l) => l.ingredient)
+    setB((x) => ({
+      ...x,
+      ...(lu.titre ? { titre: lu.titre } : {}),
+      ...(lu.emoji ? { emoji: lu.emoji } : {}),
+      ...(lu.portions ? { portions: Math.min(12, lu.portions) } : {}),
+      ...(lu.preparation !== undefined ? { preparation: String(lu.preparation) } : {}),
+      ...(lu.cuisson !== undefined ? { cuisson: String(lu.cuisson) } : {}),
+      ...(lignes.length
+        ? {
+            ingredients: lignes,
+            proteine: typeChoisi ? x.proteine : (devinerProteine(ings) ?? 'vegetal'),
+            feculent: feculentChoisi ? x.feculent : (devinerFeculent(ings) ?? 'aucun'),
+          }
+        : {}),
+      ...(lu.etapes.length ? { etapes: lu.etapes.join('\n') } : {}),
+    }))
+    const compris = [
+      lu.titre && 'le nom',
+      lu.portions && `${lu.portions} personne${lu.portions > 1 ? 's' : ''}`,
+      (lu.preparation !== undefined || lu.cuisson !== undefined) && 'les temps',
+      lignes.length && `${lignes.length} ingrédient${lignes.length > 1 ? 's' : ''}`,
+      lu.etapes.length && `${lu.etapes.length} étape${lu.etapes.length > 1 ? 's' : ''}`,
+    ].filter(Boolean)
+    if (!compris.length) return 'Je n’ai rien reconnu. Essayez avec « ingrédients » puis « étapes », comme dans l’exemple.'
+    const nouveauxNoms = crees.length ? ` Nouveaux ingrédients : ${crees.map((c) => c.nom).join(', ')}.` : ''
+    const sansQuantite = lu.lignes.filter((l) => !(l.quantite > 0)).length
+    const aVoir = sansQuantite ? ` ${sansQuantite} quantité${sansQuantite > 1 ? 's' : ''} à préciser.` : ''
+    return `✓ Rempli : ${compris.join(', ')}.${nouveauxNoms}${aVoir} Vérifiez puis enregistrez.`
+  }
+
   const construire = (): Recette => ({
     ...(initiale ?? {}),
     id: initiale?.id ?? idUnique(b.titre, recettes.map((r) => r.id)),
@@ -204,7 +256,7 @@ export function EditeurRecette(props: { initiale: Recette | null; onFermer: () =
     feculent: b.feculent,
     ingredients: b.ingredients.map((l) => ({
       id: l.id,
-      quantite: nombre(l.quantite),
+      quantite: nombre(l.quantite) > 0 ? nombre(l.quantite) : 0, // 0 : quantité pas encore précisée
       unite: l.unite,
       ...(l.precision.trim() ? { precision: l.precision.trim() } : {}),
     })),
@@ -241,6 +293,7 @@ export function EditeurRecette(props: { initiale: Recette | null; onFermer: () =
         <span style={{ width: 40 }} />
       </div>
       <div className="contenu editeur">
+        <BlocDictee ouvertAuDepart={!initiale} onRemplir={remplirDepuisDictee} />
         <div className="bloc formulaire">
           <label className="etiquette">
             Nom du plat
@@ -459,6 +512,9 @@ export function EditeurRecette(props: { initiale: Recette | null; onFermer: () =
             </ul>
           </div>
         )}
+        <p className="texte-doux" style={{ textAlign: 'center' }}>
+          Seul le nom est obligatoire : le reste peut se compléter plus tard.
+        </p>
         <div className="barre-basse">
           <button className="btn large" onClick={enregistrer}>
             {existante ? 'Enregistrer les modifications' : 'Enregistrer la recette'}

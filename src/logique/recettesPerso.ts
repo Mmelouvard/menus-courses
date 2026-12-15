@@ -77,18 +77,14 @@ export function copieModifiable(r: Recette, existants: Iterable<string>): Recett
   }
 }
 
-/** Ce qui empêche d'enregistrer la recette, en phrases simples (liste vide : tout va bien). */
+/**
+ * Ce qui empêche d'enregistrer la recette, en phrases simples (liste vide : tout va bien).
+ * Seul le nom est obligatoire : quantités (0 = non précisée), étapes et temps (0 = inconnu) peuvent attendre.
+ */
 export function verifierRecettePerso(r: Recette, ingredients: ReadonlyMap<string, Ingredient>): string[] {
   const erreurs: string[] = []
-  if (!r.titre.trim()) erreurs.push('Donnez un titre à la recette.')
-  if (r.ingredients.length === 0) erreurs.push('Ajoutez au moins un ingrédient.')
-  for (const ir of r.ingredients) {
-    const nom = ingredients.get(ir.id)?.nom ?? ir.id
-    if (!ingredients.has(ir.id)) erreurs.push(`Ingrédient inconnu : « ${nom} ».`)
-    else if (!(ir.quantite > 0)) erreurs.push(`Indiquez la quantité de « ${nom} ».`)
-  }
-  if (r.etapes.length === 0) erreurs.push('Écrivez au moins une étape.')
-  if (!(r.tempsPreparation + r.tempsCuisson > 0)) erreurs.push('Indiquez le temps de préparation.')
+  if (!r.titre.trim()) erreurs.push('Donnez un nom à la recette.')
+  for (const ir of r.ingredients) if (!ingredients.has(ir.id)) erreurs.push(`Ingrédient inconnu : « ${ir.id} ».`)
   const carnes = r.ingredients.map((ir) => ingredients.get(ir.id)).filter((i): i is Ingredient => !!i && contientViande(i))
   if (carnes.length && !VIANDES.includes(r.proteine)) {
     erreurs.push(
@@ -96,6 +92,18 @@ export function verifierRecettePerso(r: Recette, ingredients: ReadonlyMap<string
     )
   }
   return erreurs
+}
+
+/** Ce qui manque encore à une recette enregistrée incomplète (liste vide : rien). */
+export function aCompleter(r: Recette, ingredients: ReadonlyMap<string, Ingredient>): string[] {
+  const manque: string[] = []
+  if (r.ingredients.length === 0) manque.push('les ingrédients')
+  const sansQuantite = r.ingredients.filter((ir) => !(ir.quantite > 0)).map((ir) => (ingredients.get(ir.id)?.nom ?? ir.id).toLowerCase())
+  if (sansQuantite.length === 1) manque.push(`la quantité de ${sansQuantite[0]}`)
+  else if (sansQuantite.length > 1) manque.push(`les quantités (${sansQuantite.join(', ')})`)
+  if (r.etapes.length === 0) manque.push('les étapes')
+  if (!(r.tempsPreparation + r.tempsCuisson > 0)) manque.push('le temps')
+  return manque
 }
 
 const sansAccents = (s: string) =>

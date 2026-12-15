@@ -53,7 +53,7 @@ export function nutritionRecette(r: Recette, s: SourcesNutrition): NutritionRece
     if (c && c.ciqual === null) continue // négligeable
     const v = c?.ciqual ? s.valeurs(c.ciqual) : undefined
     const g = c && v ? grammes(ir, ing, c) : null
-    if (!v || g === null) {
+    if (!v || g === null || !(ir.quantite > 0)) {
       manquants.push(ing.nom)
       continue
     }

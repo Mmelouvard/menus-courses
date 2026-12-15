@@ -63,7 +63,7 @@ export const PRIX = ['', '€', '€€', '€€€']
 export function Meta({ recette, deSaison, longue }: { recette: Recette; deSaison?: boolean; longue?: boolean }) {
   return (
     <span className="meta">
-      <span>⏱ {tempsTotal(recette)} min</span>
+      <span>⏱ {tempsTotal(recette) > 0 ? `${tempsTotal(recette)} min` : '?'}</span>
       <span>{PRIX[recette.prix]}</span>
       {estViande(recette) && <span>🥩</span>}
       {estPoisson(recette) && <span>🐟</span>}

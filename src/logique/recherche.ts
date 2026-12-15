@@ -52,7 +52,7 @@ export function garderSelonFiltre(r: Recette, filtre: Filtre, ctx: ContexteReche
     case 'blender':
       return !!r.tags?.includes('blender')
     case 'rapide':
-      return tempsTotal(r) <= 30
+      return tempsTotal(r) > 0 && tempsTotal(r) <= 30 // 0 : temps pas encore indiqué
     case 'saison':
       return ctx.deSaison(r)
     default:

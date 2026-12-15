@@ -73,10 +73,11 @@ export function calculerListe(
     if (cond) {
       const nb = Math.max(1, Math.ceil(quantite / cond.quantite - 1e-9))
       ligne.achat = formaterConditionnement(nb, cond)
-      if (cond.quantite !== 1 && quantite < nb * cond.quantite - 1e-9) ligne.besoin = formaterQuantiteBase(quantite, ing)
-    } else {
+      if (quantite > 0 && cond.quantite !== 1 && quantite < nb * cond.quantite - 1e-9) ligne.besoin = formaterQuantiteBase(quantite, ing)
+    } else if (quantite > 0) {
       ligne.achat = formaterQuantiteBase(arrondiAchat(quantite, ing), ing)
-    }
+    } // sinon quantité non précisée : le nom seul
+
     lignes.push(ligne)
   }
   return lignes.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
@@ -112,7 +113,11 @@ const PRODUITS_COURANTS: [string[], Rayon][] = [
   [['fromage', 'yaourts', 'compotes', 'creme', 'jambon'], 'cremerie'],
   [['glace', 'glaces', 'frites', 'surgeles'], 'surgeles'],
   [['pain', 'croissants', 'brioche'], 'boulangerie'],
-  [['fruits', 'legumes', 'bananes', 'clementines', 'kiwis', 'raisin'], 'fruits-legumes'],
+  [['fruits', 'legumes', 'banane', 'bananes', 'clementine', 'clementines', 'kiwi', 'kiwis', 'raisin', 'mangue', 'mangues', 'ananas',
+    'fraise', 'fraises', 'framboise', 'framboises', 'myrtilles', 'melon', 'melons', 'pasteque', 'peche', 'peches', 'abricot', 'abricots',
+    'cerise', 'cerises', 'prune', 'prunes', 'figue', 'figues', 'grenade', 'litchis', 'mandarine', 'mandarines', 'pamplemousse', 'nectarine',
+    'nectarines', 'artichaut', 'artichauts', 'blette', 'blettes', 'topinambour', 'topinambours', 'rutabaga', 'patisson', 'citrouille',
+    'courge', 'courges', 'potimarron', 'echalotes', 'ail', 'herbes', 'salade', 'salades', 'cresson', 'sucrine', 'sucrines'], 'fruits-legumes'],
 ]
 
 /** Devine le rayon d'un article ajouté à la main à partir des noms d'ingrédients connus. */

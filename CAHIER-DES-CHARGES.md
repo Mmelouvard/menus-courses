@@ -148,7 +148,14 @@ Tout est détaillé pas à pas dans [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE
 - Choix des repas : une barre de recherche au-dessus des suggestions trouve une recette par nom ou par ingrédient (plusieurs mots possibles), avec les mêmes filtres que l'onglet Recettes ; « ＋ » l'ajoute à la semaine. Elle remplace l'ancienne fenêtre « Chercher ».
 - Base de départ : 132 recettes, dont 77 sans viande ; entre 420 et 1 420 kcal par part environ.
 
-Reste pour l'étape 3 : import depuis les sites, mode cuisine.
+**Étape 3, quatrième partie (15/12/2026)** : dictée des recettes, recettes incomplètes.
+- « 🎤 Dicter ou coller la recette » en haut de l'éditeur (ouvert d'office pour une nouvelle recette). On dit le nom, pour combien, les temps, puis « ingrédients » et la liste, puis « étapes ». « Remplir la recette » remplit les champs ; on vérifie avant d'enregistrer.
+- Micro : reconnaissance vocale du navigateur (Chrome sur Android, Safari sur iPhone) ; sinon, ou si elle est refusée, le micro du clavier dans la zone de texte. Le texte se corrige à la main avant de remplir.
+- La lecture se fait sur le téléphone, par règles simples, sans service d'IA : nombres en chiffres ou en lettres, g / kg / cl / l, cuillères, pincées, boîtes, gousses, tranches ; « 1 boîte de lait de coco » devient 400 ml d'après le conditionnement, « 3 pommes de terre » 450 g. Les ingrédients sont retrouvés dans la liste (« poulet » → blanc de poulet, « cabillaud » → poisson blanc), les inconnus sont créés avec un rayon deviné. Sans ponctuation, les étapes se coupent à « ensuite », « puis », « enfin ».
+- Une recette copiée d'un site se colle dans la même zone (titre, « Ingrédients », une ligne par ingrédient, « Préparation », étapes numérotées).
+- Seul le nom est obligatoire pour enregistrer. Quantité non précisée : l'ingrédient apparaît sans quantité dans la recette et dans la liste de courses (un conditionnement s'il en a un). Temps inconnu : « ⏱ ? », hors du filtre « Rapide ». La fiche d'une recette perso affiche ce qui reste « À compléter ».
+
+Reste pour l'étape 3 : import direct depuis l'adresse d'un site, mode cuisine.
 
 ## 8. Encore à préciser (pas bloquant)
 

@@ -1351,3 +1351,55 @@ textarea.champ {
   font-size: 1rem;
   margin: 6px 2px 10px;
 }
+
+.a-completer {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff4dc;
+  color: #7a5200;
+  font-size: 0.92rem;
+}
+
+/* ——— Dictée d'une recette ——— */
+.dictee-ferme {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dictee-compris {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #e6f4ea;
+  color: #1e5b2f;
+  font-size: 0.92rem;
+}
+
+.exemple-dictee {
+  margin: 0;
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.ecoute-en-cours {
+  margin: 0;
+  color: #c0392b;
+  font-weight: 600;
+  font-size: 0.9rem;
+  animation: clignote 1.4s ease-in-out infinite;
+}
+
+@keyframes clignote {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecoute-en-cours {
+    animation: none;
+  }
+}

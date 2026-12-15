@@ -5,6 +5,7 @@ import { basculerSelection, creerSemaine, noter, toutesRecettes, validerSemaine 
 import { calculerListe, ingredientsDuPlacard } from './courses'
 import { ETAT_INITIAL } from './etat'
 import {
+  aCompleter,
   copieModifiable,
   devinerFeculent,
   devinerProteine,
@@ -93,10 +94,28 @@ describe('recettes perso', () => {
   test('vérification avant enregistrement', () => {
     const ingredients = new Map([...INGREDIENT_PAR_ID, [citronnelle.id, citronnelle]])
     expect(verifierRecettePerso(maRecette, ingredients)).toEqual([])
+    // Seul le nom est obligatoire.
     const vide = { ...maRecette, titre: ' ', ingredients: [], etapes: [], tempsPreparation: 0, tempsCuisson: 0 }
-    expect(verifierRecettePerso(vide, ingredients)).toHaveLength(4)
+    expect(verifierRecettePerso(vide, ingredients)).toEqual(['Donnez un nom à la recette.'])
+    const brouillon = { ...vide, titre: 'Gratin de mamie' }
+    expect(verifierRecettePerso(brouillon, ingredients)).toEqual([])
+    expect(aCompleter(brouillon, ingredients)).toEqual(['les ingrédients', 'les étapes', 'le temps'])
+    const sansQuantite = { ...maRecette, ingredients: [{ id: 'poulet-filet', quantite: 0, unite: 'g' as const }] }
+    expect(verifierRecettePerso(sansQuantite, ingredients)).toEqual([])
+    expect(aCompleter(sansQuantite, ingredients)).toEqual([`la quantité de ${INGREDIENT_PAR_ID.get('poulet-filet')!.nom.toLowerCase()}`])
+    expect(aCompleter(maRecette, ingredients)).toEqual([])
     const fausseVege = { ...maRecette, proteine: 'vegetal' as const }
     expect(verifierRecettePerso(fausseVege, ingredients)[0]).toMatch(/viande/)
+  })
+
+  test('quantité non précisée : le nom seul dans la liste de courses', () => {
+    const ingredients = new Map([...INGREDIENT_PAR_ID, [citronnelle.id, citronnelle]])
+    const r = { ...maRecette, ingredients: [{ id: 'poulet-filet', quantite: 0, unite: 'g' as const }, { id: 'perso-citronnelle', quantite: 0, unite: 'piece' as const }] }
+    const lignes = calculerListe([{ recette: r, couverts: 2 }], ingredients, new Set())
+    const ligne = (id: string) => lignes.find((l) => l.id === id)!
+    expect([ligne('perso-citronnelle').achat, ligne('perso-citronnelle').besoin]).toEqual(['', undefined]) // pas de « 0 tige »
+    expect(ligne('poulet-filet').besoin).toBeUndefined() // pas de « Besoin : 0 g »
+    expect(ligne('poulet-filet').achat).not.toMatch(/^0/)
   })
 })
 

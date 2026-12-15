@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { basculerFavori, basculerSelection, noter } from '../logique/actions'
 import { nutritionRecette } from '../logique/nutrition'
-import { copieModifiable, supprimerRecette } from '../logique/recettesPerso'
+import { aCompleter, copieModifiable, supprimerRecette } from '../logique/recettesPerso'
 import { useSynchro } from '../synchro/controleur'
 import { libelleSemaine } from '../logique/dates'
 import { modifier } from '../logique/magasin'
@@ -37,6 +37,7 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
     .sort()
   const perso = etat.recettesPerso.some((r) => r.id === recette.id)
   const valeurs = nutritionRecette(recette, nutrition)
+  const manque = perso ? aCompleter(recette, ingredients) : []
   const supprimer = () => {
     const prevue = Object.values(etat.semaines).some((s) => s.selection.includes(recette.id) || s.repas?.some((r) => r.recetteId === recette.id))
     const message = [
@@ -71,7 +72,7 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
         <h1>{recette.titre}</h1>
         <Meta recette={recette} deSaison={estDeSaison(recette, ingredients, contexte.mois)} />
         <div className="badges">
-          <span className="badge">Préparation {recette.tempsPreparation} min</span>
+          {recette.tempsPreparation > 0 && <span className="badge">Préparation {recette.tempsPreparation} min</span>}
           {recette.tempsCuisson > 0 && <span className="badge">Cuisson {recette.tempsCuisson} min</span>}
           <span className="badge">{NOM_PROTEINE[recette.proteine]}</span>
           {estLongue(recette, etat.reglages) && <span className="badge">Plutôt le week-end</span>}
@@ -116,6 +117,7 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
           <p className="texte-doux" style={{ margin: '6px 0' }}>
             Pour {couverts} personne{couverts > 1 ? 's' : ''}
           </p>
+          {recette.ingredients.length === 0 && <p className="texte-doux">Pas encore d'ingrédients.</p>}
           <ul className="ingredients">
             {recette.ingredients.map((ir) => {
               const ing = ingredients.get(ir.id)
@@ -136,6 +138,7 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
 
         <div className="bloc">
           <h2>Préparation</h2>
+          {recette.etapes.length === 0 && <p className="texte-doux">Pas encore d'étapes.</p>}
           <ol className="etapes">
             {recette.etapes.map((etape, i) => (
               <li key={i}>
@@ -152,6 +155,9 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
 
         <div className="bloc">
           <h2>{perso ? 'Ma recette' : 'À mon goût'}</h2>
+          {perso && manque.length > 0 && (
+            <p className="a-completer">À compléter : {manque.join(', ')}.</p>
+          )}
           {perso ? (
             <div className="rangee-boutons" style={{ margin: 0 }}>
               <button className="btn secondaire" onClick={() => editerRecette(recette)}>
