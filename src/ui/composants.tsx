@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { TOUS_INGREDIENTS } from '../data/catalogue'
 import type { Ingredient, Recette } from '../data/types'
 import { estPoisson, estViande, tempsTotal } from '../data/types'
 import type { Note } from '../logique/etat'
@@ -103,18 +102,36 @@ export function contient(texte: string, recherche: string): boolean {
   return normaliser(texte).includes(normaliser(recherche.trim()))
 }
 
-/** Champ de recherche d'un ingrédient du référentiel. */
-export function ChoixIngredient(props: { exclure: string[]; onChoisir: (i: Ingredient) => void; placeholder: string }) {
-  const { exclure, onChoisir, placeholder } = props
+/** 0 : le nom commence par la recherche, 1 : un de ses mots, 2 : ailleurs. */
+function pertinence(nom: string, recherche: string): number {
+  const n = normaliser(nom)
+  const r = normaliser(recherche.trim())
+  return n.startsWith(r) ? 0 : n.split(/[\s'’(-]+/).some((mot) => mot.startsWith(r)) ? 1 : 2
+}
+
+/** Champ de recherche d'un ingrédient ; `onCreer` propose d'en ajouter un qui n'existe pas. */
+export function ChoixIngredient(props: {
+  ingredients: readonly Ingredient[]
+  exclure: string[]
+  onChoisir: (i: Ingredient) => void
+  placeholder: string
+  onCreer?: (nom: string) => void
+}) {
+  const { ingredients, exclure, onChoisir, placeholder, onCreer } = props
   const [texte, setTexte] = useState('')
-  const resultats =
-    texte.trim().length < 2
-      ? []
-      : TOUS_INGREDIENTS.filter((i) => !exclure.includes(i.id) && contient(i.nom, texte)).slice(0, 8)
+  const cherche = texte.trim().length >= 2
+  const resultats = cherche
+    ? ingredients
+        .filter((i) => !exclure.includes(i.id) && contient(i.nom, texte))
+        .sort((a, b) => pertinence(a.nom, texte) - pertinence(b.nom, texte) || a.nom.localeCompare(b.nom, 'fr'))
+        .slice(0, 8)
+    : []
+  const existeDeja = ingredients.some((i) => normaliser(i.nom) === normaliser(texte.trim()))
+  const creer = cherche && onCreer && !existeDeja
   return (
     <div className="autocompletion">
       <input className="champ" value={texte} placeholder={placeholder} onChange={(e) => setTexte(e.target.value)} />
-      {resultats.length > 0 && (
+      {(resultats.length > 0 || creer) && (
         <ul>
           {resultats.map((i) => (
             <li key={i.id}>
@@ -128,6 +145,19 @@ export function ChoixIngredient(props: { exclure: string[]; onChoisir: (i: Ingre
               </button>
             </li>
           ))}
+          {creer && (
+            <li>
+              <button
+                className="creer"
+                onClick={() => {
+                  onCreer(texte.trim())
+                  setTexte('')
+                }}
+              >
+                ＋ Nouvel ingrédient « {texte.trim()} »
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </div>

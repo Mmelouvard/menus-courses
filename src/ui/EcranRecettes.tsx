@@ -1,55 +1,66 @@
 import { useState } from 'react'
-import { INGREDIENT_PAR_ID } from '../data/catalogue'
 import type { Recette } from '../data/types'
 import { estPoisson, estViande, tempsTotal } from '../data/types'
 import { estDeSaison } from '../logique/suggestions'
 import { Etoiles, Meta, Tuile, contient } from './composants'
 import { useApp, useDonnees } from './contexte'
 
-type Filtre = 'toutes' | 'favoris' | 'vegetarien' | 'poisson' | 'viande' | 'rapide' | 'saison'
+type Filtre = 'toutes' | 'favoris' | 'perso' | 'vegetarien' | 'poisson' | 'viande' | 'rapide' | 'saison' | 'blender'
 
 const FILTRES: [Filtre, string][] = [
   ['toutes', 'Toutes'],
   ['favoris', '❤️ Favoris'],
+  ['perso', '📝 Mes recettes'],
   ['saison', '🍃 De saison'],
   ['rapide', '⚡ Rapide'],
+  ['blender', '🥣 Au blender'],
   ['vegetarien', '🥗 Végé'],
   ['poisson', '🐟 Poisson'],
   ['viande', '🥩 Viande'],
 ]
 
 export function EcranRecettes() {
-  const { debut, ouvrirFiche } = useApp()
-  const { etat, recettes, contexte } = useDonnees(debut)
+  const { debut, ouvrirFiche, editerRecette } = useApp()
+  const { etat, recettes, contexte, ingredients } = useDonnees(debut)
   const [texte, setTexte] = useState('')
   const [filtre, setFiltre] = useState<Filtre>('toutes')
+  const idsPerso = new Set(etat.recettesPerso.map((r) => r.id))
 
   const garder = (r: Recette): boolean => {
     switch (filtre) {
       case 'favoris':
         return !!etat.avis[r.id]?.favori
+      case 'perso':
+        return idsPerso.has(r.id)
       case 'vegetarien':
         return !estViande(r) && !estPoisson(r)
       case 'poisson':
         return estPoisson(r)
       case 'viande':
         return estViande(r)
+      case 'blender':
+        return !!r.tags?.includes('blender')
       case 'rapide':
         return tempsTotal(r) <= 30
       case 'saison':
-        return estDeSaison(r, INGREDIENT_PAR_ID, contexte.mois)
+        return estDeSaison(r, ingredients, contexte.mois)
       default:
         return true
     }
   }
   const trouvees = recettes
-    .filter((r) => garder(r) && (contient(r.titre, texte) || r.ingredients.some((i) => contient(INGREDIENT_PAR_ID.get(i.id)?.nom ?? '', texte))))
+    .filter((r) => garder(r) && (contient(r.titre, texte) || r.ingredients.some((i) => contient(ingredients.get(i.id)?.nom ?? '', texte))))
     .sort((a, b) => a.titre.localeCompare(b.titre, 'fr'))
 
   return (
     <>
       <header className="entete">
-        <h1>Recettes</h1>
+        <div className="titre-avec-action">
+          <h1>Recettes</h1>
+          <button className="btn secondaire" onClick={() => editerRecette(null)}>
+            ＋ Nouvelle recette
+          </button>
+        </div>
         <input
           className="champ"
           style={{ marginTop: 10 }}
@@ -74,6 +85,15 @@ export function EcranRecettes() {
           <p>Touchez le cœur d'une recette pour l'ajouter à vos favoris.</p>
         </div>
       )}
+      {trouvees.length === 0 && filtre === 'perso' && !texte.trim() && (
+        <div className="vide">
+          <div className="grand">📝</div>
+          <p>Vos recettes apparaîtront ici. Elles sont proposées dans les menus comme les autres.</p>
+          <button className="btn" onClick={() => editerRecette(null)}>
+            ＋ Créer ma première recette
+          </button>
+        </div>
+      )}
       <div className="liste-recettes">
         {trouvees.map((r) => (
           <button key={r.id} className="ligne-recette" onClick={() => ouvrirFiche(r.id)}>
@@ -82,6 +102,7 @@ export function EcranRecettes() {
               <strong>
                 {etat.avis[r.id]?.favori && '❤️ '}
                 {r.titre}
+                {idsPerso.has(r.id) && <span className="etiquette-perso">perso</span>}
               </strong>
               <Meta recette={r} />
               {etat.avis[r.id]?.note && <Etoiles note={etat.avis[r.id].note} />}

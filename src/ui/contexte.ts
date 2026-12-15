@@ -1,9 +1,9 @@
 import { createContext, useContext, useMemo } from 'react'
-import { INGREDIENT_PAR_ID } from '../data/catalogue'
-import type { Recette } from '../data/types'
+import type { Ingredient, Recette } from '../data/types'
 import { toutesRecettes } from '../logique/actions'
 import { moisDeLaSemaine } from '../logique/dates'
 import { useEtat } from '../logique/magasin'
+import { tousIngredients } from '../logique/recettesPerso'
 import { recettesRecentes, type Contexte } from '../logique/suggestions'
 
 export type Onglet = 'menu' | 'courses' | 'recettes' | 'reglages'
@@ -13,6 +13,8 @@ export interface AppCtx {
   setDebut: (debut: string) => void
   setOnglet: (o: Onglet) => void
   ouvrirFiche: (recetteId: string, couverts?: number) => void
+  /** Ouvre l'écran de saisie : recette à modifier, ou null pour une nouvelle. */
+  editerRecette: (recette: Recette | null) => void
 }
 
 export const AppContexte = createContext<AppCtx | null>(null)
@@ -29,14 +31,16 @@ export function useDonnees(debut: string) {
   return useMemo(() => {
     const recettes = toutesRecettes(etat)
     const parId = new Map<string, Recette>(recettes.map((r) => [r.id, r]))
+    const listeIngredients = tousIngredients(etat)
+    const ingredients: ReadonlyMap<string, Ingredient> = new Map(listeIngredients.map((i) => [i.id, i]))
     const contexte: Contexte = {
       recettes,
-      ingredients: INGREDIENT_PAR_ID,
+      ingredients,
       reglages: etat.reglages,
       avis: etat.avis,
       recentes: recettesRecentes(etat.semaines, debut, etat.reglages.semainesSansRepetition),
       mois: moisDeLaSemaine(debut),
     }
-    return { etat, recettes, parId, contexte }
+    return { etat, recettes, parId, contexte, ingredients, listeIngredients }
   }, [etat, debut])
 }

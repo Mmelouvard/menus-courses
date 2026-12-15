@@ -310,7 +310,7 @@ export const recettes: Recette[] = [
       'Mixez le velouté avec la crème, la muscade, le sel et le poivre, jusqu\'à obtenir une texture lisse.',
       'Servez le velouté chaud avec les tartines.',
     ],
-    tags: ['soupe', 'hiver', 'reconfortant', 'four'],
+    tags: ['soupe', 'hiver', 'reconfortant', 'four', 'blender'],
   },
   {
     id: 'tarte-fine-tomate-moutarde-salade',

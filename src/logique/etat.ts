@@ -1,5 +1,5 @@
 import { ORDRE_RAYONS_DEFAUT } from '../data/rayons'
-import type { Rayon, Recette } from '../data/types'
+import type { Ingredient, Rayon, Recette } from '../data/types'
 
 export interface Reglages {
   /** Nombre de personnes par défaut. */
@@ -100,7 +100,10 @@ export interface Etat {
   semaines: Record<string, Semaine>
   listes: Record<string, EtatListe>
   produitsHabituels: ProduitHabituel[]
+  /** Recettes créées dans l'appli. */
   recettesPerso: Recette[]
+  /** Ingrédients ajoutés depuis l'écran de création de recette. */
+  ingredientsPerso: Ingredient[]
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -111,4 +114,5 @@ export const ETAT_INITIAL: Etat = {
   listes: {},
   produitsHabituels: [],
   recettesPerso: [],
+  ingredientsPerso: [],
 }

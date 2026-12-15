@@ -1,5 +1,5 @@
 import { useRef, type ChangeEvent } from 'react'
-import { INGREDIENT_PAR_ID, RECETTES_BASE, TOUS_INGREDIENTS } from '../data/catalogue'
+import { RECETTES_BASE } from '../data/catalogue'
 import { RAYONS } from '../data/rayons'
 import { modifierReglages, oublierProduitHabituel } from '../logique/actions'
 import { ETAT_INITIAL, type Etat, type Reglages } from '../logique/etat'
@@ -13,26 +13,26 @@ import { useApp, useDonnees } from './contexte'
 
 export function EcranReglages() {
   const { debut } = useApp()
-  const { etat } = useDonnees(debut)
+  const { etat, ingredients, listeIngredients } = useDonnees(debut)
   const synchro = useSynchro()
   const partage = synchro.email !== null
   const r = etat.reglages
   const fichier = useRef<HTMLInputElement>(null)
   const maj = (partiel: Partial<Reglages>) => modifier((e) => modifierReglages(e, partiel))
-  const placard = [...ingredientsDuPlacard(TOUS_INGREDIENTS, r)]
-    .map((id) => INGREDIENT_PAR_ID.get(id))
+  const placard = [...ingredientsDuPlacard(listeIngredients, r)]
+    .map((id) => ingredients.get(id))
     .filter((i) => !!i)
     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
 
   const retirerDuPlacard = (id: string) =>
     maj(
-      INGREDIENT_PAR_ID.get(id)?.placard
+      ingredients.get(id)?.placard
         ? { placardRetraits: [...r.placardRetraits, id] }
         : { placardAjouts: r.placardAjouts.filter((x) => x !== id) },
     )
   const ajouterAuPlacard = (id: string) =>
     maj(
-      INGREDIENT_PAR_ID.get(id)?.placard
+      ingredients.get(id)?.placard
         ? { placardRetraits: r.placardRetraits.filter((x) => x !== id) }
         : { placardAjouts: [...r.placardAjouts, id] },
     )
@@ -133,12 +133,13 @@ export function EcranReglages() {
         <div className="puces-wrap" style={{ marginBottom: 10 }}>
           {r.alimentsExclus.map((id) => (
             <button key={id} className="puce" onClick={() => maj({ alimentsExclus: r.alimentsExclus.filter((x) => x !== id) })}>
-              {INGREDIENT_PAR_ID.get(id)?.nom ?? id}
+              {ingredients.get(id)?.nom ?? id}
               <span className="x">✕</span>
             </button>
           ))}
         </div>
         <ChoixIngredient
+          ingredients={listeIngredients}
           exclure={r.alimentsExclus}
           placeholder="Ajouter un aliment (champignons, poisson blanc…)"
           onChoisir={(i) => maj({ alimentsExclus: [...r.alimentsExclus, i.id] })}
@@ -158,7 +159,7 @@ export function EcranReglages() {
             </button>
           ))}
         </div>
-        <ChoixIngredient exclure={placard.map((i) => i.id)} placeholder="Ajouter au placard…" onChoisir={(i) => ajouterAuPlacard(i.id)} />
+        <ChoixIngredient ingredients={listeIngredients} exclure={placard.map((i) => i.id)} placeholder="Ajouter au placard…" onChoisir={(i) => ajouterAuPlacard(i.id)} />
       </div>
 
       <div className="bloc">
@@ -226,8 +227,8 @@ export function EcranReglages() {
           onClick={() =>
             confirm(
               partage
-                ? 'Effacer définitivement tous les menus, notes, favoris et réglages, sur tous les téléphones du compte ?'
-                : 'Effacer définitivement tous les menus, notes, favoris et réglages de cet appareil ?',
+                ? 'Effacer définitivement tous les menus, recettes perso, notes, favoris et réglages, sur tous les téléphones du compte ?'
+                : 'Effacer définitivement tous les menus, recettes perso, notes, favoris et réglages de cet appareil ?',
             ) && remplacerEtat(ETAT_INITIAL)
           }
         >
@@ -235,7 +236,9 @@ export function EcranReglages() {
         </button>
       </div>
       <p className="texte-doux" style={{ textAlign: 'center' }}>
-        {RECETTES_BASE.length} recettes de départ · {TOUS_INGREDIENTS.length} ingrédients connus
+        {RECETTES_BASE.length} recettes de départ
+        {etat.recettesPerso.length > 0 && ` · ${etat.recettesPerso.length} recette${etat.recettesPerso.length > 1 ? 's' : ''} perso`} ·{' '}
+        {listeIngredients.length} ingrédients connus
       </p>
     </>
   )

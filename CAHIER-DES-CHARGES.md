@@ -112,10 +112,10 @@ Tout est détaillé pas à pas dans [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE
 
 Écarts avec ce document :
 - Déplacer un repas se fait en touchant ⇅ puis le créneau voulu, plutôt que par glisser-déposer (plus fiable sur téléphone).
-- La création et la modification manuelles de recettes passent à l'étape 3, avec l'import : c'est le même écran.
+- La création et la modification manuelles de recettes passent à l'étape 3, avec l'import : c'est le même écran. (Finalement avancées : voir plus bas.)
 - Ajouté : « Envoyer la liste vers Notes » en haut de la liste de courses. Il ouvre le menu de partage du téléphone (Notes sur iPhone, Samsung Notes sur Samsung) avec les articles pas encore cochés, rangés par rayon, un par ligne (convertibles en cases à cocher dans la note). Sur ordinateur, la liste est copiée. Le menu de partage ne fonctionne sur téléphone qu'une fois l'appli en ligne en HTTPS (étape 2).
 
-**Étape 2 : code prêt le 15/12/2026**, mise en ligne en attente des comptes (section 6).
+**Étape 2 réalisée le 15/12/2026** : appli en ligne sur https://mmelouvard.github.io/menus-courses/, projet Supabase « menus-courses » (Paris), inscriptions fermées, compte commun créé et connexion vérifiée sur le PC. Reste à installer l'appli sur les deux téléphones (GUIDE-MISE-EN-LIGNE.md).
 - Synchro : connexion au compte commun dans Réglages, temps réel, fonctionnement hors ligne avec envoi au retour du réseau. Quand les deux téléphones modifient en même temps, les deux versions sont fusionnées : deux coches faites en même temps sont toutes les deux gardées. Un réglage changé des deux côtés garde la dernière valeur envoyée.
 - Appli installable (icône, écran d'accueil) et utilisable sans réseau une fois ouverte une première fois.
 - Mise en ligne automatique sur GitHub Pages à chaque envoi du code, après passage des tests.
@@ -123,6 +123,18 @@ Tout est détaillé pas à pas dans [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE
 Écarts avec la section 4 :
 - Copie locale dans le stockage du navigateur (localStorage) plutôt qu'IndexedDB : les données tiennent en quelques dizaines de Ko, c'est plus simple et aussi fiable.
 - Copie hors ligne de l'appli par un petit fichier écrit pour l'appli (`public/sw.js`) plutôt que par le plugin PWA : moins de dépendances, même résultat.
+
+**Étape 3, première partie (15/12/2026)** : recettes perso.
+- Onglet Recettes, « ＋ Nouvelle recette » : nom, image, nombre de personnes, temps, prix, ingrédients (cherchés dans la liste, avec quantité, unité et précision), type de plat, accompagnement, étapes (une par ligne).
+- Un ingrédient absent de la liste se crée sur place : rayon (deviné d'après le nom), comptage (pièce, grammes, millilitres), « toujours au placard ». Il rejoint la liste de courses au bon rayon.
+- Le type de plat et l'accompagnement sont devinés d'après les ingrédients tant qu'on ne les a pas choisis. Une recette qui contient de la viande ne peut pas être enregistrée comme végétarienne, pour garder juste la limite de viande dans la semaine.
+- Sur la fiche d'une recette perso : « Modifier » et « Supprimer » (elle est alors retirée des menus où elle était prévue). Sur une recette de départ : « Faire ma version », qui crée une copie modifiable ; l'originale reste.
+- Filtre « Mes recettes ». Les recettes perso sont proposées dans les suggestions comme les autres et partagées entre les téléphones.
+- 14 recettes asiatiques ajoutées (phở bò traditionnel, nems, sautés au wok, currys, teriyaki, aigre-doux…), dont 8 sans viande. L'ancien « Bouillon de bœuf façon phở » s'appelle maintenant « Phở express » pour le distinguer.
+- 12 recettes au blender ajoutées (veloutés d'hiver complets, gaspacho, pesto d'épinards maison, crème de poivron, sauce satay, crêpes salées, clafoutis salé…), dont 10 sans viande, et filtre « 🥣 Au blender » (15 recettes avec les 3 existantes qui demandent un mixeur). Une recette perso peut être cochée « Se prépare au blender ».
+- Base de départ : 106 recettes.
+
+Reste pour l'étape 3 : import depuis les sites, mode cuisine.
 
 ## 8. Encore à préciser (pas bloquant)
 

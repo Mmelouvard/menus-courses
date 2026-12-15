@@ -699,7 +699,7 @@ export const recettes: Recette[] = [
   },
   {
     id: 'bouillon-boeuf-pho-nouilles',
-    titre: 'Bouillon de bœuf façon phở aux nouilles',
+    titre: 'Phở express au bœuf (bouillon rapide)',
     emoji: '🍜',
     portions: 2,
     tempsPreparation: 15,

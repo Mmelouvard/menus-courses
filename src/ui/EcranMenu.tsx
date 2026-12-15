@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { INGREDIENT_PAR_ID } from '../data/catalogue'
 import type { Recette } from '../data/types'
 import {
   autresSuggestions,
@@ -150,7 +149,7 @@ function Choix({ semaine }: { semaine: Semaine }) {
                   <h3>{r.titre}</h3>
                   <Meta
                     recette={r}
-                    deSaison={estDeSaison(r, INGREDIENT_PAR_ID, contexte.mois)}
+                    deSaison={estDeSaison(r, contexte.ingredients, contexte.mois)}
                     longue={estLongue(r, reglages)}
                   />
                   {blocage && !choisie && blocage !== 'Semaine complète' && <span className="raison">{blocage}</span>}

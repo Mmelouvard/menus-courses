@@ -25,9 +25,9 @@ npm run build
 | Dossier | Contenu |
 |---|---|
 | `src/data/` | Modèle de données, rayons, référentiel d'ingrédients (`ingredients.ts`), recettes de départ (`recettes/lot*.ts`) |
-| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`) |
+| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`), recettes et ingrédients créés dans l'appli (`recettesPerso.ts`) |
 | `src/synchro/` | Branchement sur Supabase : connexion au compte commun, temps réel |
-| `src/ui/` | Écrans : Menu, Courses, Recettes, Réglages, fiche recette |
+| `src/ui/` | Écrans : Menu, Courses, Recettes, Réglages, fiche recette, saisie d'une recette (`EditeurRecette.tsx`) |
 | `public/` | Icônes, manifeste et `sw.js` (copie de l'appli sur le téléphone pour l'usage hors ligne) |
 | `supabase/schema.sql` | Table et règles d'accès à créer dans Supabase |
 | `.github/workflows/deploy.yml` | Tests puis mise en ligne sur GitHub Pages à chaque envoi sur `main` |

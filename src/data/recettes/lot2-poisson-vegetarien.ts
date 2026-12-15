@@ -482,7 +482,7 @@ export const recettes: Recette[] = [
       'Mixez la soupe, poivrez et rectifiez l\'assaisonnement.',
       'Servez la soupe bien chaude avec les croûtons gratinés.',
     ],
-    tags: ['soupe', 'hiver', 'reconfortant', 'batch', 'four'],
+    tags: ['soupe', 'hiver', 'reconfortant', 'batch', 'four', 'blender'],
   },
   {
     id: 'gratin-dauphinois-salade-verte',
@@ -584,7 +584,7 @@ export const recettes: Recette[] = [
       'Mélangez le yaourt avec le jus de citron, un peu de sel et de poivre.',
       'Servez les falafels avec la sauce, la salade et le concombre en rondelles.',
     ],
-    tags: ['four', 'plat-unique', 'enfants'],
+    tags: ['four', 'plat-unique', 'enfants', 'blender'],
   },
   {
     id: 'frittata-courgettes-poivrons',

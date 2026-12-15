@@ -932,3 +932,139 @@ details.placard summary {
   flex-direction: column;
   gap: 10px;
 }
+
+/* ——— Saisie d'une recette ——— */
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+textarea.champ {
+  resize: vertical;
+  min-height: 150px;
+  line-height: 1.45;
+}
+
+.champ.petit {
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.etiquette {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.case {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.case input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.emojis .puce {
+  font-size: 1.25rem;
+  padding: 4px 9px;
+}
+
+.feuille .haut.opaque {
+  background: var(--fond);
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--bord);
+}
+
+.titre-feuille {
+  font-size: 1.05rem;
+  text-align: center;
+  flex: 1;
+}
+
+.feuille .editeur {
+  padding-top: 4px;
+}
+
+.feuille .barre-basse {
+  bottom: 0;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+.lignes-ingredients {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.ligne-ingredient {
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--bord);
+}
+
+.ligne-ingredient .nom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ligne-ingredient .reglages {
+  display: grid;
+  grid-template-columns: 64px 112px 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.nouvel-ingredient {
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.autocompletion li button.creer {
+  color: var(--accent-fonce);
+  font-weight: 600;
+}
+
+.alerte ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.titre-avec-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.titre-avec-action .btn {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.etiquette-perso {
+  margin-left: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent-fonce);
+  background: var(--accent-clair);
+  border-radius: 999px;
+  padding: 1px 7px;
+  vertical-align: middle;
+}

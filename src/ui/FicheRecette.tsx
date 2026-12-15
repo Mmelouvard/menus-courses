@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { INGREDIENT_PAR_ID } from '../data/catalogue'
 import { basculerFavori, basculerSelection, noter } from '../logique/actions'
+import { copieModifiable, supprimerRecette } from '../logique/recettesPerso'
+import { useSynchro } from '../synchro/controleur'
 import { libelleSemaine } from '../logique/dates'
 import { modifier } from '../logique/magasin'
 import { formaterQuantiteRecette, nomAuPluriel } from '../logique/quantites'
@@ -14,10 +15,11 @@ const NOM_PROTEINE: Record<string, string> = {
 }
 
 export function FicheRecette(props: { recetteId: string; couverts?: number; onFermer: () => void }) {
-  const { debut } = useApp()
-  const { etat, parId, contexte } = useDonnees(debut)
+  const { debut, editerRecette } = useApp()
+  const { etat, parId, contexte, ingredients, recettes } = useDonnees(debut)
   const recette = parId.get(props.recetteId)
   const [couverts, setCouverts] = useState(props.couverts ?? etat.reglages.couverts)
+  const partage = useSynchro().email !== null
   if (!recette) return null
 
   const avis = etat.avis[recette.id] ?? {}
@@ -32,6 +34,20 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
     .filter((s) => s.repas?.some((r) => r.recetteId === recette.id))
     .map((s) => s.debut)
     .sort()
+  const perso = etat.recettesPerso.some((r) => r.id === recette.id)
+  const supprimer = () => {
+    const prevue = Object.values(etat.semaines).some((s) => s.selection.includes(recette.id) || s.repas?.some((r) => r.recetteId === recette.id))
+    const message = [
+      `Supprimer la recette « ${recette.titre} » ?`,
+      prevue ? 'Elle sera aussi retirée des menus où elle est prévue.' : '',
+      partage ? 'Elle disparaîtra de tous les téléphones du compte.' : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    if (!confirm(message)) return
+    props.onFermer()
+    modifier((e) => supprimerRecette(e, recette.id))
+  }
 
   return (
     <Feuille titre={recette.titre} onFermer={props.onFermer}>
@@ -51,7 +67,7 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
       <Tuile recette={recette} />
       <div className="contenu">
         <h1>{recette.titre}</h1>
-        <Meta recette={recette} deSaison={estDeSaison(recette, INGREDIENT_PAR_ID, contexte.mois)} />
+        <Meta recette={recette} deSaison={estDeSaison(recette, ingredients, contexte.mois)} />
         <div className="badges">
           <span className="badge">Préparation {recette.tempsPreparation} min</span>
           {recette.tempsCuisson > 0 && <span className="badge">Cuisson {recette.tempsCuisson} min</span>}
@@ -93,7 +109,7 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
           </p>
           <ul className="ingredients">
             {recette.ingredients.map((ir) => {
-              const ing = INGREDIENT_PAR_ID.get(ir.id)
+              const ing = ingredients.get(ir.id)
               if (!ing) return null
               const pluriel = ing.unite === 'piece' && !ing.libellePiece && ir.quantite * facteur > 1
               return (
@@ -124,6 +140,29 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
             Source : {recette.source.url ? <a href={recette.source.url}>{recette.source.nom}</a> : recette.source.nom}
           </p>
         )}
+
+        <div className="bloc">
+          <h2>{perso ? 'Ma recette' : 'À mon goût'}</h2>
+          {perso ? (
+            <div className="rangee-boutons" style={{ margin: 0 }}>
+              <button className="btn secondaire" onClick={() => editerRecette(recette)}>
+                ✏️ Modifier
+              </button>
+              <button className="btn danger" onClick={supprimer}>
+                🗑 Supprimer
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="texte-doux" style={{ marginTop: 0 }}>
+                Créez votre version de cette recette (quantités, ingrédients, étapes). L'originale reste disponible.
+              </p>
+              <button className="btn secondaire large" onClick={() => editerRecette(copieModifiable(recette, recettes.map((r) => r.id)))}>
+                ✏️ Faire ma version
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </Feuille>
   )

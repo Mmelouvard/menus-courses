@@ -1,5 +1,4 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { INGREDIENT_PAR_ID, TOUS_INGREDIENTS } from '../data/catalogue'
 import { RAYONS } from '../data/rayons'
 import type { Rayon } from '../data/types'
 import {
@@ -27,7 +26,7 @@ const rayonDe = (el: Element): Rayon => (el.type === 'ligne' ? el.ligne.ingredie
 
 /** Liste de courses calculée pour une semaine (sert aussi au badge de l'onglet). */
 export function useListeCourses(debut: string) {
-  const { etat, parId } = useDonnees(debut)
+  const { etat, parId, ingredients, listeIngredients } = useDonnees(debut)
   const semaine = etat.semaines[debut]
   const liste = etat.listes[debut] ?? LISTE_VIDE
   const lignes = useMemo(() => {
@@ -36,8 +35,8 @@ export function useListeCourses(debut: string) {
       const recette = parId.get(r.recetteId)
       return recette ? [{ recette, couverts: r.couverts }] : []
     })
-    return calculerListe(repas, INGREDIENT_PAR_ID, ingredientsDuPlacard(TOUS_INGREDIENTS, etat.reglages))
-  }, [semaine, parId, etat.reglages])
+    return calculerListe(repas, ingredients, ingredientsDuPlacard(listeIngredients, etat.reglages))
+  }, [semaine, parId, ingredients, listeIngredients, etat.reglages])
   const elements: Element[] = [
     ...lignes
       .filter((l) => !l.placard || liste.placardAAcheter.includes(l.id))
@@ -45,12 +44,12 @@ export function useListeCourses(debut: string) {
     ...liste.manuels.map((article): Element => ({ type: 'manuel', article, coche: article.coche })),
   ]
   const placard = lignes.filter((l) => l.placard && !liste.placardAAcheter.includes(l.id))
-  return { etat, semaine, liste, elements, placard, restants: elements.filter((e) => !e.coche).length }
+  return { etat, semaine, liste, elements, placard, listeIngredients, restants: elements.filter((e) => !e.coche).length }
 }
 
 export function EcranCourses() {
   const { debut, setOnglet } = useApp()
-  const { etat, semaine, liste, elements, placard, restants } = useListeCourses(debut)
+  const { etat, semaine, liste, elements, placard, listeIngredients, restants } = useListeCourses(debut)
   const [saisie, setSaisie] = useState('')
   const [message, setMessage] = useState<string | null>(null)
 
@@ -62,7 +61,7 @@ export function EcranCourses() {
   const habituels = etat.produitsHabituels.filter((p) => !enListe.has(p.libelle.toLowerCase()))
 
   const ajouter = (libelle: string, rayon?: Rayon) =>
-    modifier((e) => ajouterArticle(e, debut, libelle, rayon ?? devinerRayon(libelle, TOUS_INGREDIENTS)))
+    modifier((e) => ajouterArticle(e, debut, libelle, rayon ?? devinerRayon(libelle, listeIngredients)))
   const soumettre = (ev: FormEvent) => {
     ev.preventDefault()
     ajouter(saisie)

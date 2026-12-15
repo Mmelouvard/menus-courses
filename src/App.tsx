@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
+import type { Recette } from './data/types'
 import { lundiDe } from './logique/dates'
 import { EcranCourses, useListeCourses } from './ui/EcranCourses'
 import { EcranMenu } from './ui/EcranMenu'
 import { EcranRecettes } from './ui/EcranRecettes'
 import { EcranReglages } from './ui/EcranReglages'
+import { EditeurRecette } from './ui/EditeurRecette'
 import { FicheRecette } from './ui/FicheRecette'
 import { AppContexte, type AppCtx, type Onglet } from './ui/contexte'
 
@@ -18,6 +20,8 @@ export default function App() {
   const [onglet, setOngletBrut] = useState<Onglet>('menu')
   const [debut, setDebut] = useState(() => lundiDe())
   const [fiche, setFiche] = useState<{ id: string; couverts?: number } | null>(null)
+  // Écran de saisie : { initiale: null } pour une nouvelle recette.
+  const [editeur, setEditeur] = useState<{ initiale: Recette | null } | null>(null)
 
   const setOnglet = useCallback((o: Onglet) => {
     setOngletBrut(o)
@@ -25,7 +29,19 @@ export default function App() {
   }, [])
   const ouvrirFiche = useCallback((id: string, couverts?: number) => setFiche({ id, couverts }), [])
   const fermerFiche = useCallback(() => setFiche(null), [])
-  const ctx = useMemo<AppCtx>(() => ({ debut, setDebut, setOnglet, ouvrirFiche }), [debut, setOnglet, ouvrirFiche])
+  const editerRecette = useCallback((initiale: Recette | null) => {
+    setFiche(null)
+    setEditeur({ initiale })
+  }, [])
+  const fermerEditeur = useCallback(() => setEditeur(null), [])
+  const recetteEnregistree = useCallback((id: string) => {
+    setEditeur(null)
+    setFiche({ id })
+  }, [])
+  const ctx = useMemo<AppCtx>(
+    () => ({ debut, setDebut, setOnglet, ouvrirFiche, editerRecette }),
+    [debut, setOnglet, ouvrirFiche, editerRecette],
+  )
   const { restants } = useListeCourses(debut)
 
   return (
@@ -50,6 +66,7 @@ export default function App() {
         </div>
       </nav>
       {fiche && <FicheRecette key={fiche.id} recetteId={fiche.id} couverts={fiche.couverts} onFermer={fermerFiche} />}
+      {editeur && <EditeurRecette initiale={editeur.initiale} onFermer={fermerEditeur} onEnregistree={recetteEnregistree} />}
     </AppContexte.Provider>
   )
 }
