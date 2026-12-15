@@ -227,8 +227,8 @@ export function EcranReglages() {
           onClick={() =>
             confirm(
               partage
-                ? 'Effacer définitivement tous les menus, recettes perso, notes, favoris et réglages, sur tous les téléphones du compte ?'
-                : 'Effacer définitivement tous les menus, recettes perso, notes, favoris et réglages de cet appareil ?',
+                ? 'Effacer définitivement tous les menus, recettes perso, notes, favoris, journaux de calories et réglages, sur tous les téléphones du compte ?'
+                : 'Effacer définitivement tous les menus, recettes perso, notes, favoris, journaux de calories et réglages de cet appareil ?',
             ) && remplacerEtat(ETAT_INITIAL)
           }
         >

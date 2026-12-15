@@ -115,6 +115,15 @@ export interface Recette {
   source?: { nom: string; url?: string }
 }
 
+/** Énergie et macronutriments (pour 100 g, pour une part, ou pour une quantité mangée). */
+export interface Nutriments {
+  kcal: number
+  /** En grammes. */
+  proteines: number
+  glucides: number
+  lipides: number
+}
+
 export const VIANDES: readonly Proteine[] = ['boeuf', 'veau', 'agneau', 'porc', 'volaille']
 export const POISSONS: readonly Proteine[] = ['poisson', 'fruits-de-mer']
 

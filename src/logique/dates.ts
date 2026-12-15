@@ -11,6 +11,16 @@ function versIso(d: Date): string {
   return d.toISOString().slice(0, 10)
 }
 
+/** Date du jour (heure locale) au format 'AAAA-MM-JJ'. */
+export function isoDuJour(date: Date = new Date()): string {
+  return versIso(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())))
+}
+
+/** 0 = lundi … 6 = dimanche. */
+export function jourDeLaSemaine(iso: string): number {
+  return (versDate(iso).getUTCDay() + 6) % 7
+}
+
 /** Lundi de la semaine qui contient la date donnée (par défaut : aujourd'hui). */
 export function lundiDe(date: Date = new Date()): string {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
@@ -38,6 +48,16 @@ export const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi
 export function formaterJourMois(iso: string): string {
   const d = versDate(iso)
   return `${d.getUTCDate()} ${MOIS_COURTS[d.getUTCMonth()]}`
+}
+
+/** « Mardi 15 déc. » */
+export function formaterJourComplet(iso: string): string {
+  return `${JOURS[jourDeLaSemaine(iso)]} ${formaterJourMois(iso)}`
+}
+
+/** Lundi de la semaine d'une date 'AAAA-MM-JJ'. */
+export function lundiDuJour(iso: string): string {
+  return ajouterJours(iso, -jourDeLaSemaine(iso))
 }
 
 export function libelleSemaine(lundi: string, aujourdhui: string = lundiDe()): string {

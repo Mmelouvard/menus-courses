@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { Recette } from './data/types'
 import { lundiDe } from './logique/dates'
+import { EcranCalories } from './ui/EcranCalories'
 import { EcranCourses, useListeCourses } from './ui/EcranCourses'
 import { EcranMenu } from './ui/EcranMenu'
 import { EcranRecettes } from './ui/EcranRecettes'
@@ -13,6 +14,7 @@ const ONGLETS: [Onglet, string, string][] = [
   ['menu', '🗓️', 'Menu'],
   ['courses', '🛒', 'Courses'],
   ['recettes', '📖', 'Recettes'],
+  ['calories', '🔥', 'Calories'],
   ['reglages', '⚙️', 'Réglages'],
 ]
 
@@ -50,6 +52,7 @@ export default function App() {
         {onglet === 'menu' && <EcranMenu />}
         {onglet === 'courses' && <EcranCourses />}
         {onglet === 'recettes' && <EcranRecettes />}
+        {onglet === 'calories' && <EcranCalories />}
         {onglet === 'reglages' && <EcranReglages />}
       </main>
       <nav className="nav" aria-label="Navigation principale">

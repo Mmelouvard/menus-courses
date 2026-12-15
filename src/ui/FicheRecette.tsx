@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { basculerFavori, basculerSelection, noter } from '../logique/actions'
+import { nutritionRecette } from '../logique/nutrition'
 import { copieModifiable, supprimerRecette } from '../logique/recettesPerso'
 import { useSynchro } from '../synchro/controleur'
 import { libelleSemaine } from '../logique/dates'
@@ -16,7 +17,7 @@ const NOM_PROTEINE: Record<string, string> = {
 
 export function FicheRecette(props: { recetteId: string; couverts?: number; onFermer: () => void }) {
   const { debut, editerRecette } = useApp()
-  const { etat, parId, contexte, ingredients, recettes } = useDonnees(debut)
+  const { etat, parId, contexte, ingredients, recettes, nutrition } = useDonnees(debut)
   const recette = parId.get(props.recetteId)
   const [couverts, setCouverts] = useState(props.couverts ?? etat.reglages.couverts)
   const partage = useSynchro().email !== null
@@ -35,6 +36,7 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
     .map((s) => s.debut)
     .sort()
   const perso = etat.recettesPerso.some((r) => r.id === recette.id)
+  const valeurs = nutritionRecette(recette, nutrition)
   const supprimer = () => {
     const prevue = Object.values(etat.semaines).some((s) => s.selection.includes(recette.id) || s.repas?.some((r) => r.recetteId === recette.id))
     const message = [
@@ -74,6 +76,13 @@ export function FicheRecette(props: { recetteId: string; couverts?: number; onFe
           <span className="badge">{NOM_PROTEINE[recette.proteine]}</span>
           {estLongue(recette, etat.reglages) && <span className="badge">Plutôt le week-end</span>}
         </div>
+        {valeurs.parPart.kcal > 0 && (
+          <p className="texte-doux" style={{ margin: '8px 0 0' }}>
+            🔥 ≈ {Math.round(valeurs.parPart.kcal)} kcal par part · protéines {Math.round(valeurs.parPart.proteines)} g · glucides{' '}
+            {Math.round(valeurs.parPart.glucides)} g · lipides {Math.round(valeurs.parPart.lipides)} g
+            {valeurs.manquants.length > 0 && ` (sans ${valeurs.manquants.join(', ').toLowerCase()})`}
+          </p>
+        )}
 
         <div className="ligne-reglage">
           <span className="libelle">Ma note</span>

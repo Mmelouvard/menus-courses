@@ -101,7 +101,7 @@ h3 {
   max-width: 560px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .nav button {
@@ -1067,4 +1067,253 @@ textarea.champ {
   border-radius: 999px;
   padding: 1px 7px;
   vertical-align: middle;
+}
+
+/* ——— Calories ——— */
+.trois-colonnes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.choix-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 400;
+}
+
+.option-activite {
+  text-align: left;
+  border: 1px solid var(--bord);
+  background: var(--carte);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option-activite span {
+  color: var(--doux);
+  font-size: 0.82rem;
+}
+
+.option-activite.actif {
+  border-color: var(--accent);
+  background: var(--accent-clair);
+}
+
+.grand-chiffre {
+  font-size: 1.5rem;
+}
+
+.macros {
+  display: inline-flex;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--doux);
+}
+
+.macros.compact {
+  gap: 6px;
+  font-size: inherit;
+}
+
+.resultats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.resultats li + li {
+  border-top: 1px solid var(--bord);
+}
+
+.resultats button {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 10px 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.resultats small {
+  color: var(--doux);
+  white-space: nowrap;
+}
+
+.total-choix {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scanner .viseur {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #111;
+  aspect-ratio: 4 / 3;
+}
+
+.scanner video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scanner .cadre {
+  position: absolute;
+  inset: 30% 12%;
+  border: 3px solid rgb(255 255 255 / 0.85);
+  border-radius: 10px;
+  box-shadow: 0 0 0 999px rgb(0 0 0 / 0.25);
+}
+
+.ligne-saisie {
+  display: flex;
+  gap: 8px;
+}
+
+.ligne-saisie .btn {
+  flex: none;
+}
+
+.resume-calories {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calcul-restant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: var(--doux);
+}
+
+.calcul-restant div {
+  display: flex;
+  flex-direction: column;
+}
+
+.calcul-restant strong {
+  font-size: 1.25rem;
+  color: var(--texte);
+}
+
+.calcul-restant small {
+  font-size: 0.75rem;
+}
+
+.calcul-restant .reste strong {
+  color: var(--accent);
+}
+
+.calcul-restant .depasse strong {
+  color: var(--corail);
+}
+
+.jauge-texte {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--doux);
+  margin-bottom: 3px;
+}
+
+.jauge-fond {
+  height: 8px;
+  background: var(--fond);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.jauge-barre {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+.jauge-barre.depasse {
+  background: var(--corail);
+}
+
+.entree-journal {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--bord);
+  background: none;
+  text-align: left;
+  padding: 9px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.entree-journal .texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.entree-journal small {
+  color: var(--doux);
+  font-size: 0.8rem;
+}
+
+.prevu-journal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 0.9rem;
+}
+
+.prevu-journal small {
+  color: var(--doux);
+}
+
+.prevu-journal .btn {
+  flex: none;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+}
+
+.moment-journal .btn.discret {
+  margin-top: 4px;
+  padding-left: 0;
+  color: var(--accent-fonce);
+  font-weight: 600;
+}
+
+.bouton-flottant {
+  position: fixed;
+  right: max(16px, calc(50% - 264px));
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.8rem;
+  box-shadow: 0 6px 18px rgb(46 125 79 / 0.4);
+  z-index: 9;
+}
+
+.credits {
+  font-size: 0.75rem;
+  text-align: center;
+  margin-top: 16px;
 }

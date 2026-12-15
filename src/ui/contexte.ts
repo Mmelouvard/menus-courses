@@ -1,12 +1,14 @@
 import { createContext, useContext, useMemo } from 'react'
+import { CORRESPONDANCES, valeursCiqual } from '../data/nutrition'
 import type { Ingredient, Recette } from '../data/types'
 import { toutesRecettes } from '../logique/actions'
 import { moisDeLaSemaine } from '../logique/dates'
 import { useEtat } from '../logique/magasin'
+import type { SourcesNutrition } from '../logique/nutrition'
 import { tousIngredients } from '../logique/recettesPerso'
 import { recettesRecentes, type Contexte } from '../logique/suggestions'
 
-export type Onglet = 'menu' | 'courses' | 'recettes' | 'reglages'
+export type Onglet = 'menu' | 'courses' | 'recettes' | 'calories' | 'reglages'
 
 export interface AppCtx {
   debut: string
@@ -41,6 +43,7 @@ export function useDonnees(debut: string) {
       recentes: recettesRecentes(etat.semaines, debut, etat.reglages.semainesSansRepetition),
       mois: moisDeLaSemaine(debut),
     }
-    return { etat, recettes, parId, contexte, ingredients, listeIngredients }
+    const nutrition: SourcesNutrition = { ingredients, correspondances: CORRESPONDANCES, valeurs: valeursCiqual }
+    return { etat, recettes, parId, contexte, ingredients, listeIngredients, nutrition }
   }, [etat, debut])
 }

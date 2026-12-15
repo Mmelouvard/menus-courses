@@ -134,6 +134,13 @@ Tout est détaillé pas à pas dans [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE
 - 12 recettes au blender ajoutées (veloutés d'hiver complets, gaspacho, pesto d'épinards maison, crème de poivron, sauce satay, crêpes salées, clafoutis salé…), dont 10 sans viande, et filtre « 🥣 Au blender » (15 recettes avec les 3 existantes qui demandent un mixeur). Une recette perso peut être cochée « Se prépare au blender ».
 - Base de départ : 106 recettes.
 
+**Étape 3, deuxième partie (15/12/2026)** : onglet Calories, façon MyFitnessPal.
+- Un profil par personne (prénom, sexe, année de naissance, taille, poids, activité, objectif perdre / garder / prendre). Objectif calculé (formule de Mifflin-St Jeor), modifiable à la main ; protéines, glucides et lipides en découlent.
+- Journal du jour par personne : petit-déjeuner, déjeuner, dîner, collations. Résumé objectif − mangé = restant, avec jauges des calories et des macros. Jours précédents consultables (60 jours gardés).
+- Ajout : plats du menu du jour (« J'ai mangé ça », en parts), recherche dans les recettes et dans les aliments courants (table Ciqual), aliments récents, scan d'un code-barres (Open Food Facts, numéro tapé à la main possible). Chaque entrée se modifie (quantité, repas) ou se supprime.
+- Calories par part affichées sur la fiche des recettes : chacun des 176 ingrédients est relié à un aliment de la table Ciqual 2025 (3 304 aliments), avec le poids moyen d'une pièce. Les 106 recettes de départ donnent entre 420 et 1 490 kcal par part environ (une recette pour 2 avec un poulet entier ou un reblochon entier compte le tout).
+- Approximations : ricotta comptée comme de la brousse et galettes de riz comme des vermicelles de riz (absentes de Ciqual), pâte de curry, sel, poivre, laurier et badiane négligés, huile de friture comptée à 15 % (la part absorbée), magret compté cuit (sa graisse fond).
+
 Reste pour l'étape 3 : import depuis les sites, mode cuisine.
 
 ## 8. Encore à préciser (pas bloquant)

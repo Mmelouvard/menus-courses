@@ -1,5 +1,5 @@
 import { ORDRE_RAYONS_DEFAUT } from '../data/rayons'
-import type { Ingredient, Rayon, Recette } from '../data/types'
+import type { Ingredient, Nutriments, Rayon, Recette } from '../data/types'
 
 export interface Reglages {
   /** Nombre de personnes par défaut. */
@@ -93,6 +93,41 @@ export interface ProduitHabituel {
   rayon: Rayon
 }
 
+// ——— Suivi des calories ———
+
+export type Sexe = 'femme' | 'homme'
+export type Activite = 'sedentaire' | 'leger' | 'modere' | 'actif' | 'tres-actif'
+export type ObjectifPoids = 'perdre' | 'maintenir' | 'prendre'
+
+/** Une personne qui suit ce qu'elle mange. */
+export interface Profil {
+  id: string
+  prenom: string
+  sexe: Sexe
+  anneeNaissance: number
+  tailleCm: number
+  poidsKg: number
+  activite: Activite
+  objectif: ObjectifPoids
+  /** Objectif de calories saisi à la main : remplace le calcul. */
+  kcalPerso?: number
+}
+
+export type MomentJournal = 'petit-dejeuner' | 'dejeuner' | 'diner' | 'collation'
+
+/** Un aliment noté dans le journal. Les valeurs sont copiées : modifier une recette ne change pas l'historique. */
+export interface EntreeJournal {
+  id: string
+  moment: MomentJournal
+  libelle: string
+  /** Grammes, ou nombre de parts pour une recette. */
+  quantite: number
+  unite: 'g' | 'part'
+  /** Valeurs pour 100 g, ou pour 1 part. */
+  pour: Nutriments
+  source: { type: 'recette' | 'aliment' | 'produit'; id: string }
+}
+
 export interface Etat {
   version: 1
   reglages: Reglages
@@ -104,6 +139,9 @@ export interface Etat {
   recettesPerso: Recette[]
   /** Ingrédients ajoutés depuis l'écran de création de recette. */
   ingredientsPerso: Ingredient[]
+  profils: Profil[]
+  /** Journal : date 'AAAA-MM-JJ' → id du profil → aliments notés. */
+  journal: Record<string, Record<string, EntreeJournal[]>>
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -115,4 +153,6 @@ export const ETAT_INITIAL: Etat = {
   produitsHabituels: [],
   recettesPerso: [],
   ingredientsPerso: [],
+  profils: [],
+  journal: {},
 }

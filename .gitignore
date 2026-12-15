@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Table Ciqual téléchargée : seuls ses extraits JSON (src/data) sont gardés
+*.xls
+*.xlsx
