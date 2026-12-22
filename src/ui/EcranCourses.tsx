@@ -17,6 +17,7 @@ import { listeEnTexte, type ArticleAExporter } from '../logique/export'
 import { modifier } from '../logique/magasin'
 import { useApp, useDonnees } from './contexte'
 import { AvisHorsLigne } from './BlocSynchro'
+import { BudgetCourses } from './BudgetCourses'
 import { NavSemaine } from './NavSemaine'
 import { partagerTexte } from './partage'
 
@@ -104,6 +105,8 @@ export function EcranCourses() {
         )}
         {elements.length > 0 && <AvisHorsLigne />}
       </header>
+
+      <BudgetCourses key={debut} debut={debut} />
 
       {!semaine?.repas && (
         <div className="vide">

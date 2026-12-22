@@ -732,6 +732,56 @@ select {
   transition: width 0.3s;
 }
 
+.progression.depassee span {
+  background: var(--corail);
+}
+
+/* ——— Budget courses ——— */
+.budget h2 {
+  margin-bottom: 4px;
+}
+
+.budget .reste {
+  margin: 0;
+}
+
+.budget .reste strong {
+  font-size: 1.5rem;
+}
+
+.budget .ajout {
+  margin-top: 12px;
+}
+
+.budget summary {
+  padding: 12px 0 4px;
+  color: var(--doux);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.budget ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.budget li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--bord);
+}
+
+.budget li span:first-child {
+  flex: 1;
+}
+
+.budget li .btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 details.placard {
   margin-top: 20px;
 }

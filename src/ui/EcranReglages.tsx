@@ -4,12 +4,16 @@ import { RAYONS } from '../data/rayons'
 import { modifierReglages, oublierProduitHabituel } from '../logique/actions'
 import { ETAT_INITIAL, type Etat, type Reglages } from '../logique/etat'
 import { lireEtat, modifier, remplacerEtat } from '../logique/magasin'
+import { budgetSemaine } from '../logique/budget'
 import { ingredientsDuPlacard } from '../logique/courses'
 import { useSynchro } from '../synchro/controleur'
 import { BlocInstallation } from './BlocInstallation'
 import { BlocSynchro } from './BlocSynchro'
 import { ChoixIngredient, Stepper } from './composants'
 import { useApp, useDonnees } from './contexte'
+
+/** Budgets proposés : 0 (pas de suivi), puis de 50 à 400 € par pas de 10. */
+const BUDGETS = [0, ...Array.from({ length: 36 }, (_, i) => 50 + i * 10)]
 
 export function EcranReglages() {
   const { debut } = useApp()
@@ -126,6 +130,23 @@ export function EcranReglages() {
       </div>
 
       <div className="bloc">
+        <h2>Courses</h2>
+        <div className="ligne-reglage">
+          <span className="libelle">
+            Budget par semaine
+            <small>Suivi avec les tickets notés dans l'onglet Courses</small>
+          </span>
+          <select value={budgetSemaine(r)} onChange={(e) => maj({ budgetSemaine: Number(e.target.value) })}>
+            {BUDGETS.map((b) => (
+              <option key={b} value={b}>
+                {b === 0 ? 'Pas de suivi' : `${b} €`}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="bloc">
         <h2>Aliments exclus</h2>
         <p className="texte-doux" style={{ marginTop: 0 }}>
           Les recettes qui en contiennent ne sont jamais proposées.
@@ -227,8 +248,8 @@ export function EcranReglages() {
           onClick={() =>
             confirm(
               partage
-                ? 'Effacer définitivement tous les menus, recettes perso, notes, favoris, journaux de calories et réglages, sur tous les téléphones du compte ?'
-                : 'Effacer définitivement tous les menus, recettes perso, notes, favoris, journaux de calories et réglages de cet appareil ?',
+                ? 'Effacer définitivement tous les menus, recettes perso, notes, favoris, journaux de calories, tickets de courses et réglages, sur tous les téléphones du compte ?'
+                : 'Effacer définitivement tous les menus, recettes perso, notes, favoris, journaux de calories, tickets de courses et réglages de cet appareil ?',
             ) && remplacerEtat(ETAT_INITIAL)
           }
         >

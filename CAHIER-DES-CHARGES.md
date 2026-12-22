@@ -155,6 +155,12 @@ Tout est détaillé pas à pas dans [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE
 - Une recette copiée d'un site se colle dans la même zone (titre, « Ingrédients », une ligne par ingrédient, « Préparation », étapes numérotées).
 - Seul le nom est obligatoire pour enregistrer. Quantité non précisée : l'ingrédient apparaît sans quantité dans la recette et dans la liste de courses (un conditionnement s'il en a un). Temps inconnu : « ⏱ ? », hors du filtre « Rapide ». La fiche d'une recette perso affiche ce qui reste « À compléter ».
 
+**Étape 3, cinquième partie (22/12/2026)** : budget courses de la semaine.
+- En haut de l'onglet Courses : ce qui reste sur le budget de la semaine, et un champ pour noter le total du ticket de caisse. Le détail des tickets se déplie ; un ticket se supprime.
+- Budget réglable de 50 à 400 € dans les réglages (200 € par défaut), ou « Pas de suivi » pour masquer le bloc.
+- Un ticket compte pour la semaine affichée : des courses faites le samedi pour le menu suivant se notent sur la semaine prochaine. Supprimer un menu ne supprime pas ses tickets.
+- Tickets et budget sont partagés entre les téléphones. Deux tickets notés en même temps sont gardés tous les deux.
+
 Reste pour l'étape 3 : import direct depuis l'adresse d'un site, mode cuisine.
 
 ## 8. Encore à préciser (pas bloquant)

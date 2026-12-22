@@ -25,7 +25,7 @@ npm run build
 | Dossier | Contenu |
 |---|---|
 | `src/data/` | Modèle de données, rayons, référentiel d'ingrédients (`ingredients.ts`), recettes de départ (`recettes/lot*.ts`), valeurs nutritionnelles (`nutrition.ts`, `aliments.ts` et leurs fichiers JSON) |
-| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`), recettes et ingrédients créés dans l'appli (`recettesPerso.ts`), calories et journal (`nutrition.ts`, `journal.ts`, `openfoodfacts.ts`), recherche de recettes par nom ou ingrédient et filtres (`recherche.ts`), lecture d'une recette dictée ou collée (`dictee.ts`) |
+| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`), recettes et ingrédients créés dans l'appli (`recettesPerso.ts`), budget courses et tickets de caisse (`budget.ts`), calories et journal (`nutrition.ts`, `journal.ts`, `openfoodfacts.ts`), recherche de recettes par nom ou ingrédient et filtres (`recherche.ts`), lecture d'une recette dictée ou collée (`dictee.ts`) |
 | `src/synchro/` | Branchement sur Supabase : connexion au compte commun, temps réel |
 | `src/ui/` | Écrans : Menu, Courses, Recettes, Calories, Réglages, fiche recette, saisie d'une recette (`EditeurRecette.tsx`) et sa dictée (`Dictee.tsx`), ajout d'un aliment et scan (`AjoutAliment.tsx`, `Scanner.tsx`) |
 | `scripts/extraire-ciqual.py` | Extrait de la table Ciqual les fichiers JSON des aliments |

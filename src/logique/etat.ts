@@ -20,6 +20,11 @@ export interface Reglages {
   /** Ingrédients du référentiel retirés du placard. */
   placardRetraits: string[]
   ordreRayons: Rayon[]
+  /**
+   * Budget courses de la semaine en euros (0 : pas de suivi). Absent tant qu'on ne l'a pas choisi : une valeur
+   * par défaut enregistrée ici écraserait, à la synchro, celle choisie sur un autre téléphone.
+   */
+  budgetSemaine?: number
 }
 
 export const REGLAGES_DEFAUT: Reglages = {
@@ -93,6 +98,14 @@ export interface ProduitHabituel {
   rayon: Rayon
 }
 
+/** Total d'un ticket de caisse, pour suivre le budget courses. */
+export interface Ticket {
+  id: string
+  montant: number
+  /** Jour de la saisie, 'AAAA-MM-JJ'. */
+  date: string
+}
+
 // ——— Suivi des calories ———
 
 export type Sexe = 'femme' | 'homme'
@@ -142,6 +155,8 @@ export interface Etat {
   profils: Profil[]
   /** Journal : date 'AAAA-MM-JJ' → id du profil → aliments notés. */
   journal: Record<string, Record<string, EntreeJournal[]>>
+  /** Tickets de caisse : lundi de la semaine → tickets. */
+  tickets: Record<string, Ticket[]>
 }
 
 export const ETAT_INITIAL: Etat = {
@@ -155,4 +170,5 @@ export const ETAT_INITIAL: Etat = {
   ingredientsPerso: [],
   profils: [],
   journal: {},
+  tickets: {},
 }
