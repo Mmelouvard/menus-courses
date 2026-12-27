@@ -25,9 +25,9 @@ npm run build
 | Dossier | Contenu |
 |---|---|
 | `src/data/` | Modèle de données, rayons, référentiel d'ingrédients (`ingredients.ts`), recettes de départ (`recettes/lot*.ts`), valeurs nutritionnelles (`nutrition.ts`, `aliments.ts` et leurs fichiers JSON) |
-| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`), recettes et ingrédients créés dans l'appli (`recettesPerso.ts`), budget courses et tickets de caisse (`budget.ts`), calories et journal (`nutrition.ts`, `journal.ts`, `openfoodfacts.ts`), recherche de recettes par nom ou ingrédient et filtres (`recherche.ts`), lecture d'une recette dictée ou collée (`dictee.ts`) |
+| `src/logique/` | Suggestions et règles, répartition sur la semaine, liste de courses, quantités, stockage sur l'appareil (`magasin.ts`), fusion et moteur de synchro (`fusion.ts`, `synchro.ts`), recettes et ingrédients créés dans l'appli (`recettesPerso.ts`), budget courses et tickets de caisse (`budget.ts`), calories et journal (`nutrition.ts`, `journal.ts`, `openfoodfacts.ts`), recherche de recettes par nom ou ingrédient et filtres (`recherche.ts`), lecture d'une recette dictée ou collée (`dictee.ts`), photo d'une recette : lecture du texte (`lecturePhoto.ts`) et remise en ordre de la page (`scan.ts`) |
 | `src/synchro/` | Branchement sur Supabase : connexion au compte commun, temps réel |
-| `src/ui/` | Écrans : Menu, Courses, Recettes, Calories, Réglages, fiche recette, saisie d'une recette (`EditeurRecette.tsx`) et sa dictée (`Dictee.tsx`), ajout d'un aliment et scan (`AjoutAliment.tsx`, `Scanner.tsx`) |
+| `src/ui/` | Écrans : Menu, Courses, Recettes, Calories, Réglages, fiche recette, saisie d'une recette (`EditeurRecette.tsx`), son scan (`ScanRecette.tsx`) et sa dictée (`Dictee.tsx`), ajout d'un aliment et scan (`AjoutAliment.tsx`, `Scanner.tsx`) |
 | `scripts/extraire-ciqual.py` | Extrait de la table Ciqual les fichiers JSON des aliments |
 | `public/` | Icônes, manifeste et `sw.js` (copie de l'appli sur le téléphone pour l'usage hors ligne) |
 | `supabase/schema.sql` | Table et règles d'accès à créer dans Supabase |
@@ -47,6 +47,13 @@ npm run build
 - Produits emballés : Open Food Facts, interrogé avec le seul numéro du code-barres. Le lecteur de code-barres est celui du téléphone (Android), sinon la bibliothèque `barcode-detector`, dont le fichier `.wasm` est servi par l'appli.
 - Objectif du jour : formule de Mifflin-St Jeor × activité, −15 % pour perdre, +10 % pour prendre, jamais sous 1 200 kcal (femme) ou 1 500 kcal (homme). Macros : 20 % protéines, 45 % glucides, 35 % lipides.
 - Le journal garde 60 jours, synchronisé avec le reste.
+
+## Scan des recettes
+
+- Le texte des photos est lu sur le téléphone par [Tesseract.js](https://github.com/naptha/tesseract.js), sans service extérieur ni clé. Le moteur et le français (`@tesseract.js-data/fra`) sont servis par l'appli : environ 2,3 Mo, chargés à la première photo puis gardés hors ligne par `sw.js`.
+- `lecturePhoto.ts` efface les ombres, remet la photo droite (couchée ou à l'envers) et relit séparément deux colonnes lues d'un bloc.
+- `scan.ts` remet la page dans l'ordre d'une recette collée (nom, temps, « Ingrédients », « Préparation »), que `dictee.ts` sait lire.
+- Dans `vite.config.ts`, le fichier de langue garde son nom exact : Tesseract le cherche sous ce nom.
 
 ## Synchro et mise en ligne
 

@@ -161,6 +161,13 @@ Tout est détaillé pas à pas dans [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE
 - Un ticket compte pour la semaine affichée : des courses faites le samedi pour le menu suivant se notent sur la semaine prochaine. Supprimer un menu ne supprime pas ses tickets.
 - Tickets et budget sont partagés entre les téléphones. Deux tickets notés en même temps sont gardés tous les deux.
 
+**Étape 3, sixième partie (27/12/2026)** : scan des recettes.
+- En haut de l'éditeur : « 📷 Photo » ouvre l'appareil photo, « 🖼️ Galerie » prend une ou plusieurs images (photo, capture d'écran). Le texte lu arrive dans la même zone que la dictée ; on le relit, puis « Remplir la recette ».
+- La lecture se fait sur le téléphone, sans service d'IA : la photo n'est envoyée nulle part et n'est pas gardée. La première lecture demande du réseau (2,3 Mo à charger), les suivantes non.
+- Une recette sur deux pages : la deuxième photo complète la première, ingrédients avec ingrédients et étapes avec étapes.
+- Limites : texte imprimé seulement (pas l'écriture à la main) ; deux colonnes au plus ; les petites fractions (½) sont parfois mal lues, d'où la relecture avant de remplir.
+- Corrigé au passage : « 1 c. à café de… » dans une recette collée n'était pas compris.
+
 Reste pour l'étape 3 : import direct depuis l'adresse d'un site, mode cuisine.
 
 ## 8. Encore à préciser (pas bloquant)

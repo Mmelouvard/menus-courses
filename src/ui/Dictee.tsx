@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { ScanRecette } from './ScanRecette'
 
-// Dictée d'une recette : reconnaissance vocale du navigateur quand elle existe (Chrome sur Android, Safari),
+// Recette scannée, dictée ou collée. Dictée : reconnaissance vocale du navigateur quand elle existe (Chrome sur Android, Safari),
 // sinon le micro du clavier du téléphone dans la zone de texte. Le texte reste modifiable avant de remplir.
 
 interface ResultatReco {
@@ -31,11 +32,13 @@ export function BlocDictee(props: { ouvertAuDepart: boolean; onRemplir: (texte: 
   const [texte, setTexte] = useState('')
   const [provisoire, setProvisoire] = useState('')
   const [ecoute, setEcoute] = useState(false)
+  const [scan, setScan] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [compris, setCompris] = useState<string | null>(null)
   const reco = useRef<Reconnaissance | null>(null)
   const continuer = useRef(false)
   const silences = useRef(0)
+  const resume = useRef<HTMLDivElement>(null)
 
   useEffect(
     () => () => {
@@ -44,6 +47,11 @@ export function BlocDictee(props: { ouvertAuDepart: boolean; onRemplir: (texte: 
     },
     [],
   )
+
+  // Le bloc se referme : sans cela, l'écran reste au milieu de la page, loin de ce qui a été compris.
+  useEffect(() => {
+    if (!ouvert && compris) resume.current?.scrollIntoView({ block: 'start' })
+  }, [ouvert, compris])
 
   const demarrer = () => {
     if (!Reco) return
@@ -119,14 +127,14 @@ export function BlocDictee(props: { ouvertAuDepart: boolean; onRemplir: (texte: 
 
   if (!ouvert) {
     return (
-      <div className="dictee-ferme">
+      <div className="dictee-ferme" ref={resume}>
         {compris && (
           <p className="dictee-compris" role="status">
             {compris}
           </p>
         )}
         <button className="btn secondaire large" onClick={() => setOuvert(true)}>
-          🎤 {compris ? 'Reprendre la dictée' : 'Dicter ou coller la recette'}
+          {compris ? '📷 🎤 Compléter par photo ou dictée' : '📷 🎤 Scanner, dicter ou coller la recette'}
         </button>
       </div>
     )
@@ -135,17 +143,27 @@ export function BlocDictee(props: { ouvertAuDepart: boolean; onRemplir: (texte: 
   return (
     <div className="bloc formulaire dictee">
       <div className="titre-avec-action">
-        <h2 style={{ margin: 0 }}>🎤 Dicter la recette</h2>
+        <h2 style={{ margin: 0 }}>📷 Scanner la recette</h2>
         <button className="btn discret" onClick={() => (arreter(), setOuvert(false))}>
           Fermer
         </button>
       </div>
       <p className="texte-doux" style={{ margin: 0 }}>
-        Dites le nom, pour combien de personnes et les temps, puis « ingrédients » et la liste, puis « étapes ». Ce qui manque se complète après. Par exemple :
+        Photographiez la page d’un livre ou d’un magazine, ou choisissez une capture d’écran. La lecture se fait sur le téléphone.
       </p>
-      <p className="texte-doux exemple-dictee">{EXEMPLE}</p>
+      <ScanRecette occupe={scan} onOccupe={setScan} onTexte={setTexte} />
+      {/* Les consignes s'effacent une fois le texte là : c'est lui qu'il faut avoir sous les yeux. */}
+      {(ecoute || (!texte && !scan)) && (
+        <>
+          <h2 className="ou-dicter">🎤 Ou la dicter</h2>
+          <p className="texte-doux" style={{ margin: 0 }}>
+            Dites le nom, pour combien de personnes et les temps, puis « ingrédients » et la liste, puis « étapes ». Ce qui manque se complète après. Par exemple :
+          </p>
+          <p className="texte-doux exemple-dictee">{EXEMPLE}</p>
+        </>
+      )}
       {Reco ? (
-        <button className={`btn large ${ecoute ? 'danger' : ''}`} onClick={ecoute ? arreter : demarrer} aria-pressed={ecoute}>
+        <button className={`btn large ${ecoute ? 'danger' : ''}`} onClick={ecoute ? arreter : demarrer} disabled={scan} aria-pressed={ecoute}>
           {ecoute ? '⏹ J’ai fini de parler' : texte ? '🎤 Continuer à dicter' : '🎤 Appuyer pour parler'}
         </button>
       ) : (
@@ -156,11 +174,11 @@ export function BlocDictee(props: { ouvertAuDepart: boolean; onRemplir: (texte: 
       {ecoute && <p className="ecoute-en-cours">● À l’écoute… parlez normalement, l’appli écrit au fur et à mesure.</p>}
       <textarea
         className="champ"
-        rows={7}
+        rows={texte ? 12 : 7}
         aria-label="Texte de la recette"
         value={provisoire ? `${texte} ${provisoire}`.trim() : texte}
-        readOnly={ecoute}
-        placeholder="Le texte dicté s’affiche ici, et se corrige à la main. Vous pouvez aussi y coller une recette copiée d’un site."
+        readOnly={ecoute || scan}
+        placeholder="Le texte lu ou dicté s’affiche ici, et se corrige à la main. Vous pouvez aussi y coller une recette copiée d’un site."
         onChange={(e) => setTexte(e.target.value)}
       />
       {message && (
@@ -169,12 +187,12 @@ export function BlocDictee(props: { ouvertAuDepart: boolean; onRemplir: (texte: 
         </p>
       )}
       <div className="rangee-boutons" style={{ margin: 0 }}>
-        {texte && !ecoute && (
+        {texte && !ecoute && !scan && (
           <button className="btn secondaire" onClick={() => (setTexte(''), setMessage(null))}>
             Effacer
           </button>
         )}
-        <button className="btn" disabled={!texte.trim()} onClick={remplir}>
+        <button className="btn" disabled={!texte.trim() || scan} onClick={remplir}>
           Remplir la recette
         </button>
       </div>

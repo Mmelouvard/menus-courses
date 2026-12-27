@@ -72,7 +72,7 @@ function preparerTexte(texte: string): string {
     .replace(/[ \t]*\b(?:point )?(?:à la ligne|nouvelle ligne)\b[ \t]*/gi, '\n')
     .replace(/\s+virgule\b/gi, ',')
     .replace(/\bc\.\s*à\s*s(?:oupe)?\b\.?/gi, 'càs')
-    .replace(/\bc\.\s*à\s*c(?:afé)?\b\.?/gi, 'càc')
+    .replace(/\bc\.\s*à\s*c(?:afé|\b)\.?/gi, 'càc') // pas de \b après « é » : il n'y est pas reconnu
     .replace(/\bcuil\.\s*/gi, 'cuillère ')
     .replace(/[()]/g, ' ')
 }
@@ -260,7 +260,7 @@ const SYNONYMES: Record<string, string> = {
 }
 
 /** Mots qui, après un nom, en font une précision (« lardons fumés », « poivron rouge », « poulet coupé en dés »). */
-const MARQUES_PRECISION =
+export const MARQUES_PRECISION =
   /^(en|bien|tres|pour|coupe|coupee|coupes|coupees|emince|eminces|emincee|emincees|hache|haches|hachee|hachees|rape|rapes|rapee|rapees|frais|fraiche|fraiches|surgele|surgeles|surgelee|surgelees|fume|fumes|fumee|fumees|mur|murs|mure|mures|cuit|cuits|cuite|cuites|facultatif|facultative|ecrase|ecrases|ecrasee|ecrasees|epluche|epluches|pele|peles|moyen|moyens|moyenne|moyennes|gros|grosse|grosses|petit|petits|petite|petites|entier|entiers|entiere|entieres|doux|demi-sel|sale|nature|bio|sec|secs|seche|seches|plat|fermier|fermiere|vierge|extra|jaune|jaunes|rouge|rouges|vert|verts|verte|vertes|blanc|blancs|blanche|blanches|noir|noirs|noire|noires|ou|a|tiede|mou|molle|ramolli|fondu|fondue)$/
 
 interface Candidat {
@@ -410,7 +410,7 @@ function nouvelIngredient(nom: Jeton[], q: number | null, u: UniteLue | null, co
 const PERSONNES = new Set(['personnes', 'personne', 'parts', 'part', 'portions', 'portion', 'couverts', 'convives', 'gourmands'])
 const DEBUT_ETAPES = new Set(['etapes', 'etape', 'instructions', 'instruction', 'realisation', 'deroulement', 'methode'])
 /** Verbes qui ouvrent une étape (infinitif ou « vous ») : pas les formes en -é, confondues avec « haché », « émincé »… */
-const VERBES =
+export const VERBES =
   /^(faire|faites|mettre|mettez|ajouter|ajoutez|couper|coupez|eplucher|epluchez|emincer|emincez|verser|versez|melanger|melangez|cuire|prechauffer|prechauffez|laver|lavez|hacher|hachez|servir|servez|porter|portez|laisser|laissez|plonger|plongez|egoutter|egouttez|battre|battez|etaler|etalez|disposer|disposez|enfourner|enfournez|chauffer|chauffez|incorporer|incorporez|fouetter|fouettez|deposer|deposez|garnir|garnissez|commencer|commencez|on|saisir|saisissez|saupoudrer|saupoudrez|arroser|arrosez|beurrer|beurrez|reserver|reservez|rincer|rincez|peler|pelez|tailler|taillez|reduire|reduisez)$/
 const DEBUT_ARTICLE = new Set(['du', 'des', 'quelques'])
 

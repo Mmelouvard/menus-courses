@@ -124,5 +124,10 @@ Préparation
     ])
     expect(r.lignes[2].ingredient.nom).toBe('Lait d’amande')
     expect(r.lignes[4].precision).toBe('le jus')
+    expect(lignes(lire('ingrédients\n1 c. à café de cumin\n1 c. à c. de curcuma\n2 c. à soupe de curry'))).toEqual([
+      ['cumin', 1, 'cac'],
+      ['curcuma', 1, 'cac'],
+      ['curry', 2, 'cas'],
+    ])
   })
 })

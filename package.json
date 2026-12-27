@@ -13,9 +13,12 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
+    "@tesseract.js-data/fra": "^1.0.0",
     "barcode-detector": "^3.2.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
